@@ -9,7 +9,7 @@ Needs the Python API running first (`sourcer api` in `talent-sourcer`, port 8001
 ```bash
 pnpm install
 cp .env.example .env.local     # set API_SERVICE_KEY to the same value as in talent-sourcer/.env
-pnpm dev                       # http://localhost:3000
+pnpm dev                       # http://localhost:3100
 ```
 
 ## Scripts
@@ -18,7 +18,7 @@ pnpm dev                       # http://localhost:3000
 |---|---|
 | `pnpm typecheck` / `pnpm lint` | TypeScript and ESLint |
 | `pnpm test` | Vitest unit tests |
-| `pnpm test:e2e` | Playwright in the installed Chrome at phone, tablet and desktop widths (own server on port 3100) |
+| `pnpm test:e2e` | Playwright in the installed Chrome at phone, tablet and desktop widths (own server on port 3110) |
 | `pnpm gen:api` | Regenerate `src/lib/api/schema.d.ts` from the running API's OpenAPI |
 
 ## How it talks to the API
