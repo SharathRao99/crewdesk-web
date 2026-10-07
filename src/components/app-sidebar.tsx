@@ -53,7 +53,7 @@ export function AppSidebar({ tenantName, email, role }: { tenantName: string; em
           <div className="text-xs capitalize text-muted-foreground">{role}</div>
         </div>
         <div className="flex gap-2">
-          <Button variant="outline" size="sm" className="h-9 flex-1" render={<Link href="/change-password" onClick={close} />}>
+          <Button variant="outline" size="sm" className="h-9 flex-1" nativeButton={false} render={<Link href="/change-password" onClick={close} />}>
             <KeyRound /> Password
           </Button>
           <form action={logout} className="flex-1">

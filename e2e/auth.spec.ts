@@ -66,7 +66,8 @@ test("each company only ever sees its own candidates, whatever the browser sends
   await signIn(page, emailFor(info.project.name, "b"), INITIAL);
   await expect(page).toHaveURL(/\/change-password$/);
   const spoofed = { "X-Tenant": "e2e-a", "X-User-Id": "000000000000000000000000" };
-  const res = await page.request.get("/api/backend/candidates", { headers: spoofed });
+  const role = `php-dev-${info.project.name}`;
+  const res = await page.request.get(`/api/backend/candidates?role=${role}`, { headers: spoofed });
   expect(res.status()).toBe(200);
   const body = await res.json();
   expect(body.total).toBe(1); // company B has exactly one candidate...
@@ -79,11 +80,12 @@ test("the API proxy refuses cross-site writes, the login route and signed-out ac
 
   await signIn(page, emailFor(info.project.name, "b"), INITIAL);
   await expect(page).toHaveURL(/\/change-password$/); // sign-in finished, so the session cookie is set
-  const evil = await page.request.patch("/api/backend/candidates/php-dev/zed", {
+  const role = `php-dev-${info.project.name}`;
+  const evil = await page.request.patch(`/api/backend/candidates/${role}/zed`, {
     data: { status: "hired" }, headers: { Origin: "https://evil.example" },
   });
   expect(evil.status()).toBe(403);
   expect((await page.request.post("/api/backend/auth/login", { data: {}, headers: { Origin: "http://localhost:3110" } })).status()).toBe(403);
-  const body = await (await page.request.get("/api/backend/candidates/php-dev/zed")).json();
+  const body = await (await page.request.get(`/api/backend/candidates/${role}/zed`)).json();
   expect(body.status).toBe("new"); // the refused write changed nothing
 });
