@@ -5,7 +5,7 @@ import { Check, ChevronDown, ChevronUp, Copy, Mail, X } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -245,12 +245,12 @@ function Outreach({ c }: { c: CandidateDetail }) {
       ) : (
         <div className="mt-3 flex flex-wrap gap-2">
           {mobile && ready && (
-            <Button className="h-10" nativeButton={false} render={<a href={d!.mailto_link!} onClick={markContacted} />}><Mail /> Mail app</Button>
+            <a href={d!.mailto_link!} onClick={markContacted} className={buttonVariants({ className: "h-10" })}><Mail /> Mail app</a>
           )}
           <Button className="h-10" variant={mobile ? "outline" : "default"} disabled={!ready} onClick={() => d && compose("gmail", d)}>Gmail</Button>
           <Button className="h-10" variant="outline" disabled={!ready} onClick={() => d && compose("outlook", d)}>Outlook</Button>
           {!mobile && ready && (
-            <Button className="h-10" variant="outline" nativeButton={false} render={<a href={d!.mailto_link!} onClick={markContacted} />}><Mail /> Mail app</Button>
+            <a href={d!.mailto_link!} onClick={markContacted} className={buttonVariants({ variant: "outline", className: "h-10" })}><Mail /> Mail app</a>
           )}
           <Button className="h-10" variant="outline" disabled={!ready} onClick={() => { if (d) { toast(copyRich(d.body) ? "Body copied with clickable links" : "Could not copy automatically"); markContacted(); } }}>
             <Copy /> Copy body

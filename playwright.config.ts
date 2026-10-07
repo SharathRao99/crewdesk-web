@@ -26,6 +26,8 @@ export default defineConfig({
   testDir: "./e2e",
   fullyParallel: true,
   reporter: "list",
+  // The dev server compiles each page the first time it is visited, which can take a few seconds.
+  expect: { timeout: 10_000 },
   use: { baseURL: `http://localhost:${WEB_PORT}`, channel: "chrome" }, // the installed Chrome, no browser download
   projects: Object.entries(viewports).map(([name, viewport]) => ({
     name,

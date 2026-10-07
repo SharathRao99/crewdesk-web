@@ -4,7 +4,7 @@ import { KeyRound, LogOut, Mail, Users } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import {
   Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarGroupContent, SidebarGroupLabel,
   SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem, useSidebar,
@@ -53,9 +53,9 @@ export function AppSidebar({ tenantName, email, role }: { tenantName: string; em
           <div className="text-xs capitalize text-muted-foreground">{role}</div>
         </div>
         <div className="flex gap-2">
-          <Button variant="outline" size="sm" className="h-9 flex-1" nativeButton={false} render={<Link href="/change-password" onClick={close} />}>
+          <Link href="/change-password" onClick={close} className={buttonVariants({ variant: "outline", size: "sm", className: "h-9 flex-1" })}>
             <KeyRound /> Password
-          </Button>
+          </Link>
           <form action={logout} className="flex-1">
             <Button type="submit" variant="outline" size="sm" className="h-9 w-full">
               <LogOut /> Sign out
