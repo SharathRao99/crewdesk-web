@@ -55,6 +55,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/me/password": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Change Password */
+        post: operations["change_password_me_password_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/candidates": {
         parameters: {
             query?: never;
@@ -62,8 +79,201 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Candidates */
-        get: operations["candidates_candidates_get"];
+        /** List Candidates */
+        get: operations["list_candidates_candidates_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/candidates/facets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Facets */
+        get: operations["facets_candidates_facets_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/candidates/{role}/{login}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Candidate */
+        get: operations["get_candidate_candidates__role___login__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Patch Candidate */
+        patch: operations["patch_candidate_candidates__role___login__patch"];
+        trace?: never;
+    };
+    "/candidates/{role}/{login}/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Candidate Events */
+        get: operations["candidate_events_candidates__role___login__events_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/candidates/{role}/{login}/draft": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Draft */
+        post: operations["draft_candidates__role___login__draft_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/roles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Roles */
+        get: operations["list_roles_roles_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/roles/{name}/default-template": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Set Default Template */
+        put: operations["set_default_template_roles__name__default_template_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/templates/placeholders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Placeholders */
+        get: operations["placeholders_templates_placeholders_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/templates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Templates */
+        get: operations["list_templates_templates_get"];
+        put?: never;
+        /** Create Template */
+        post: operations["create_template_templates_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/templates/{template_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Update Template */
+        put: operations["update_template_templates__template_id__put"];
+        post?: never;
+        /** Delete Template */
+        delete: operations["delete_template_templates__template_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/templates/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Preview
+         * @description Render unsaved text against a real candidate (or a sample) and flag unknown placeholders.
+         */
+        post: operations["preview_templates_preview_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Export */
+        get: operations["export_export_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -76,6 +286,215 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** CandidateDetail */
+        CandidateDetail: {
+            /** Role */
+            role: string;
+            /** Login */
+            login: string;
+            /** Name */
+            name?: string | null;
+            /** Company */
+            company?: string | null;
+            /** Location */
+            location?: string | null;
+            /** Score */
+            score: number;
+            /** Est Years */
+            est_years?: number | null;
+            /** Last Active */
+            last_active?: string | null;
+            /** Status */
+            status: string;
+            /** Email */
+            email?: string | null;
+            /** Phone */
+            phone?: string | null;
+            /** Linkedin Url */
+            linkedin_url?: string | null;
+            /** Portfolio Url */
+            portfolio_url?: string | null;
+            /** Resume Url */
+            resume_url?: string | null;
+            /** Github Url */
+            github_url: string;
+            /**
+             * Repos
+             * @default []
+             */
+            repos: string[];
+            /**
+             * Hireable
+             * @default false
+             */
+            hireable: boolean;
+            /** Bio */
+            bio?: string | null;
+            /**
+             * Followers
+             * @default 0
+             */
+            followers: number;
+            /**
+             * Public Repos
+             * @default 0
+             */
+            public_repos: number;
+            /**
+             * Emails
+             * @default []
+             */
+            emails: string[];
+            /**
+             * Phones
+             * @default []
+             */
+            phones: string[];
+            /**
+             * Resume Links
+             * @default []
+             */
+            resume_links: string[];
+            /**
+             * Notes
+             * @default
+             */
+            notes: string;
+            /** First Seen */
+            first_seen?: string | null;
+            /** Updated At */
+            updated_at?: string | null;
+            why?: components["schemas"]["Explanation"] | null;
+        };
+        /** CandidateList */
+        CandidateList: {
+            /** Total */
+            total: number;
+            /** Items */
+            items: components["schemas"]["CandidateListItem"][];
+        };
+        /** CandidateListItem */
+        CandidateListItem: {
+            /** Role */
+            role: string;
+            /** Login */
+            login: string;
+            /** Name */
+            name?: string | null;
+            /** Company */
+            company?: string | null;
+            /** Location */
+            location?: string | null;
+            /** Score */
+            score: number;
+            /** Est Years */
+            est_years?: number | null;
+            /** Last Active */
+            last_active?: string | null;
+            /** Status */
+            status: string;
+            /** Email */
+            email?: string | null;
+            /** Phone */
+            phone?: string | null;
+            /** Linkedin Url */
+            linkedin_url?: string | null;
+            /** Portfolio Url */
+            portfolio_url?: string | null;
+            /** Resume Url */
+            resume_url?: string | null;
+            /** Github Url */
+            github_url: string;
+            /**
+             * Repos
+             * @default []
+             */
+            repos: string[];
+            /**
+             * Hireable
+             * @default false
+             */
+            hireable: boolean;
+        };
+        /** CandidatePatch */
+        CandidatePatch: {
+            /** Status */
+            status?: string | null;
+            /** Notes */
+            notes?: string | null;
+        };
+        /** DefaultTemplateBody */
+        DefaultTemplateBody: {
+            /** Template Id */
+            template_id?: string | null;
+        };
+        /** DraftIn */
+        DraftIn: {
+            /** Template Id */
+            template_id?: string | null;
+            /**
+             * Sender
+             * @default
+             */
+            sender: string;
+        };
+        /** DraftOut */
+        DraftOut: {
+            /** To */
+            to?: string | null;
+            /** Subject */
+            subject: string;
+            /** Body */
+            body: string;
+            /** Template Name */
+            template_name: string;
+            /** Mailto Link */
+            mailto_link?: string | null;
+            /** Gmail Link */
+            gmail_link?: string | null;
+            /** Outlook Link */
+            outlook_link?: string | null;
+        };
+        /** EventOut */
+        EventOut: {
+            /** Type */
+            type: string;
+            /** From Status */
+            from_status?: string | null;
+            /** To Status */
+            to_status?: string | null;
+            /** Note */
+            note?: string | null;
+            /** By */
+            by: string;
+            /** At */
+            at: string;
+        };
+        /** Explanation */
+        Explanation: {
+            /** Total */
+            total: number;
+            /** Gates */
+            gates: components["schemas"]["Gate"][];
+            /** Rules */
+            rules: components["schemas"]["Rule"][];
+        };
+        /** Facets */
+        Facets: {
+            /** Total */
+            total: number;
+            /** By Status */
+            by_status: components["schemas"]["StatusCount"][];
+        };
+        /** Gate */
+        Gate: {
+            /** Name */
+            name: string;
+            /** Ok */
+            ok: boolean;
+            /** Detail */
+            detail: string;
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
@@ -87,6 +506,117 @@ export interface components {
             email: string;
             /** Password */
             password: string;
+        };
+        /** PasswordBody */
+        PasswordBody: {
+            /** Old */
+            old: string;
+            /** New */
+            new: string;
+        };
+        /** PlaceholderOut */
+        PlaceholderOut: {
+            /** Name */
+            name: string;
+            /** Description */
+            description: string;
+        };
+        /** PreviewIn */
+        PreviewIn: {
+            /** Subject */
+            subject: string;
+            /** Body */
+            body: string;
+            /** Role */
+            role?: string | null;
+            /** Login */
+            login?: string | null;
+            /**
+             * Sender
+             * @default
+             */
+            sender: string;
+        };
+        /** PreviewOut */
+        PreviewOut: {
+            /** Subject */
+            subject: string;
+            /** Body */
+            body: string;
+            /** Unknown */
+            unknown: string[];
+            /** Sample */
+            sample: boolean;
+        };
+        /** RoleOut */
+        RoleOut: {
+            /** Name */
+            name: string;
+            /** Languages */
+            languages: string[];
+            /** Keywords */
+            keywords: string[];
+            /** Locations */
+            locations: string[];
+            /** Min Years */
+            min_years: number;
+            /** Max Years */
+            max_years: number;
+            /** Default Template Id */
+            default_template_id?: string | null;
+            /**
+             * Candidates
+             * @default 0
+             */
+            candidates: number;
+        };
+        /** Rule */
+        Rule: {
+            /** Name */
+            name: string;
+            /** Points */
+            points: number;
+            /** Max */
+            max: number;
+            /** Detail */
+            detail: string;
+            /** Level */
+            level: string;
+        };
+        /** StatusCount */
+        StatusCount: {
+            /** Status */
+            status: string;
+            /** Count */
+            count: number;
+        };
+        /** TemplateIn */
+        TemplateIn: {
+            /** Name */
+            name: string;
+            /** Subject */
+            subject: string;
+            /** Body */
+            body: string;
+            /** Role */
+            role?: string | null;
+        };
+        /** TemplateOut */
+        TemplateOut: {
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+            /** Subject */
+            subject: string;
+            /** Body */
+            body: string;
+            /** Role */
+            role?: string | null;
+            /** Version */
+            version: number;
+            /** Updated At */
+            updated_at: string;
         };
         /** UserOut */
         UserOut: {
@@ -201,9 +731,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["UserOut"];
                 };
             };
             /** @description Validation Error */
@@ -217,12 +745,55 @@ export interface operations {
             };
         };
     };
-    candidates_candidates_get: {
+    change_password_me_password_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-tenant"?: string | null;
+                "x-user-id"?: string | null;
+                "x-service-key"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PasswordBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_candidates_candidates_get: {
         parameters: {
             query?: {
                 role?: string | null;
                 status?: string | null;
                 min_score?: number;
+                q?: string | null;
+                location?: string | null;
+                has_email?: boolean;
+                has_phone?: boolean;
+                has_linkedin?: boolean;
+                has_portfolio?: boolean;
+                sort?: "score" | "name" | "est_years" | "last_active" | "status";
+                order?: "asc" | "desc";
                 limit?: number;
                 skip?: number;
             };
@@ -242,9 +813,523 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["CandidateList"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    facets_candidates_facets_get: {
+        parameters: {
+            query?: {
+                role?: string | null;
+            };
+            header?: {
+                "x-tenant"?: string | null;
+                "x-user-id"?: string | null;
+                "x-service-key"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Facets"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_candidate_candidates__role___login__get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-tenant"?: string | null;
+                "x-user-id"?: string | null;
+                "x-service-key"?: string | null;
+            };
+            path: {
+                role: string;
+                login: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CandidateDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    patch_candidate_candidates__role___login__patch: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-tenant"?: string | null;
+                "x-user-id"?: string | null;
+                "x-service-key"?: string | null;
+            };
+            path: {
+                role: string;
+                login: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CandidatePatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CandidateDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    candidate_events_candidates__role___login__events_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-tenant"?: string | null;
+                "x-user-id"?: string | null;
+                "x-service-key"?: string | null;
+            };
+            path: {
+                role: string;
+                login: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    draft_candidates__role___login__draft_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-tenant"?: string | null;
+                "x-user-id"?: string | null;
+                "x-service-key"?: string | null;
+            };
+            path: {
+                role: string;
+                login: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DraftIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DraftOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_roles_roles_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-tenant"?: string | null;
+                "x-user-id"?: string | null;
+                "x-service-key"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RoleOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_default_template_roles__name__default_template_put: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-tenant"?: string | null;
+                "x-user-id"?: string | null;
+                "x-service-key"?: string | null;
+            };
+            path: {
+                name: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DefaultTemplateBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RoleOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    placeholders_templates_placeholders_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-tenant"?: string | null;
+                "x-user-id"?: string | null;
+                "x-service-key"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlaceholderOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_templates_templates_get: {
+        parameters: {
+            query?: {
+                role?: string | null;
+            };
+            header?: {
+                "x-tenant"?: string | null;
+                "x-user-id"?: string | null;
+                "x-service-key"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TemplateOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_template_templates_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-tenant"?: string | null;
+                "x-user-id"?: string | null;
+                "x-service-key"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TemplateIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TemplateOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_template_templates__template_id__put: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-tenant"?: string | null;
+                "x-user-id"?: string | null;
+                "x-service-key"?: string | null;
+            };
+            path: {
+                template_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TemplateIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TemplateOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_template_templates__template_id__delete: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-tenant"?: string | null;
+                "x-user-id"?: string | null;
+                "x-service-key"?: string | null;
+            };
+            path: {
+                template_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    preview_templates_preview_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-tenant"?: string | null;
+                "x-user-id"?: string | null;
+                "x-service-key"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PreviewIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PreviewOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    export_export_get: {
+        parameters: {
+            query: {
+                role: string;
+                format?: "csv" | "xlsx";
+                require?: "contact" | "links" | "none";
+                status?: string | null;
+                min_score?: number;
+                q?: string | null;
+                location?: string | null;
+                template_id?: string | null;
+                sender?: string;
+            };
+            header?: {
+                "x-tenant"?: string | null;
+                "x-user-id"?: string | null;
+                "x-service-key"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
                 };
             };
             /** @description Validation Error */

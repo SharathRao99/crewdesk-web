@@ -1,3 +1,5 @@
+import path from "node:path";
+
 import { defineConfig } from "@playwright/test";
 
 const viewports = {
@@ -6,15 +8,49 @@ const viewports = {
   desktop: { width: 1280, height: 800 },
 };
 
+// The tests run against their own API and their own databases (names start with e2e_), on their
+// own ports, so they never touch your real data or any other app already running.
+const api = path.resolve(__dirname, "../talent-sourcer");
+const API_PORT = 8101;
+const WEB_PORT = 3110;
+const serviceKey = "e2e-service-key-0123456789abcdefghijklmnop";
+const apiEnv = {
+  MONGODB_URI: process.env.MONGODB_URI ?? "mongodb://localhost:27017",
+  PLATFORM_DB: "e2e_platform",
+  TENANT_DB_PREFIX: "e2e_t_",
+  API_SERVICE_KEY: serviceKey,
+  SECRETS_KEY: "ZmFrZS1rZXktZm9yLXRlc3RzLW9ubHktMDEyMzQ1Njc=",
+};
+
 export default defineConfig({
   testDir: "./e2e",
   fullyParallel: true,
   reporter: "list",
-  use: { baseURL: "http://localhost:3110", channel: "chrome" }, // uses the installed Chrome, no browser download
+  use: { baseURL: `http://localhost:${WEB_PORT}`, channel: "chrome" }, // the installed Chrome, no browser download
   projects: Object.entries(viewports).map(([name, viewport]) => ({
     name,
     use: { viewport, isMobile: name === "phone", hasTouch: name !== "desktop" },
   })),
-  // Own port (3110), separate from the dev server on 3100 and any other app, so the tests never attach to some other app already running.
-  webServer: { command: "pnpm exec next dev --port 3110", url: "http://localhost:3110", reuseExistingServer: !process.env.CI, timeout: 120_000 },
+  webServer: [
+    {
+      command: `${api}/.venv/bin/python scripts/seed_e2e.py && ${api}/.venv/bin/python -m uvicorn sourcer.api.app:app --port ${API_PORT}`,
+      cwd: api,
+      env: apiEnv,
+      url: `http://127.0.0.1:${API_PORT}/health`,
+      reuseExistingServer: false,
+      timeout: 60_000,
+    },
+    {
+      command: `pnpm exec next dev --port ${WEB_PORT}`,
+      env: {
+        API_URL: `http://127.0.0.1:${API_PORT}`,
+        API_SERVICE_KEY: serviceKey,
+        SESSION_SECRET: "e2e-session-secret-0123456789abcdefghijklmnop",
+        NEXT_DIST_DIR: ".next-e2e",
+      },
+      url: `http://localhost:${WEB_PORT}/login`,
+      reuseExistingServer: false,
+      timeout: 120_000,
+    },
+  ],
 });
