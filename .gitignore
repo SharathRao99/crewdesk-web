@@ -44,3 +44,7 @@ next-env.d.ts
 
 # written by the e2e seed (form links signed with the test key)
 /e2e/.seed.json
+
+# Playwright output
+/test-results/
+/playwright-report/

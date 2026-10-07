@@ -209,6 +209,28 @@ export interface paths {
         /** List Roles */
         get: operations["list_roles_roles_get"];
         put?: never;
+        /** Create Role */
+        post: operations["create_role_roles_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/roles/{name}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Role */
+        get: operations["get_role_roles__name__get"];
+        /**
+         * Update Role
+         * @description Change a role's rules. The name cannot change. People already found keep their scores until the next run.
+         */
+        put: operations["update_role_roles__name__put"];
         post?: never;
         delete?: never;
         options?: never;
@@ -249,6 +271,95 @@ export interface paths {
         post?: never;
         /** Clear Budget */
         delete: operations["clear_budget_roles__name__budget_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/jobs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Jobs */
+        get: operations["list_jobs_jobs_get"];
+        put?: never;
+        /**
+         * Create Job
+         * @description Queue a sourcing run. A background worker picks it up; it can take a few hours.
+         */
+        post: operations["create_job_jobs_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/jobs/{job_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Job */
+        get: operations["get_job_jobs__job_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/jobs/{job_id}/pause": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Pause Job */
+        post: operations["pause_job_jobs__job_id__pause_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/jobs/{job_id}/resume": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Resume Job */
+        post: operations["resume_job_jobs__job_id__resume_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/jobs/{job_id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel Job */
+        post: operations["cancel_job_jobs__job_id__cancel_post"];
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -615,6 +726,138 @@ export interface components {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
         };
+        /** JobCreate */
+        JobCreate: {
+            /** Role */
+            role: string;
+            /**
+             * Pages
+             * @default 2
+             */
+            pages: number;
+            /**
+             * Max Candidates
+             * @default 0
+             */
+            max_candidates: number;
+            /**
+             * Remove Stale
+             * @default false
+             */
+            remove_stale: boolean;
+        };
+        /** JobDetail */
+        JobDetail: {
+            /** Id */
+            id: string;
+            /** Role */
+            role: string;
+            /** Status */
+            status: string;
+            /** Control */
+            control?: string | null;
+            /** Phase */
+            phase: string;
+            /** Total */
+            total: number;
+            /** Cursor */
+            cursor: number;
+            /** Kept */
+            kept: number;
+            /** Not Primary */
+            not_primary: number;
+            /** Dropped */
+            dropped: number;
+            /** Errors */
+            errors: number;
+            /** Contacts Total */
+            contacts_total: number;
+            /** Contacts Done */
+            contacts_done: number;
+            /** Removed */
+            removed: number;
+            /** Note */
+            note?: string | null;
+            /** Error */
+            error?: string | null;
+            /** Pages */
+            pages: number;
+            /** Max Candidates */
+            max_candidates: number;
+            /** Remove Stale */
+            remove_stale: boolean;
+            /** Created By */
+            created_by: string;
+            /** Created At */
+            created_at: string;
+            /** Started At */
+            started_at?: string | null;
+            /** Finished At */
+            finished_at?: string | null;
+            /**
+             * Events
+             * @default []
+             */
+            events: components["schemas"]["JobEventOut"][];
+        };
+        /** JobEventOut */
+        JobEventOut: {
+            /** Level */
+            level: string;
+            /** Message */
+            message: string;
+            /** At */
+            at: string;
+        };
+        /** JobOut */
+        JobOut: {
+            /** Id */
+            id: string;
+            /** Role */
+            role: string;
+            /** Status */
+            status: string;
+            /** Control */
+            control?: string | null;
+            /** Phase */
+            phase: string;
+            /** Total */
+            total: number;
+            /** Cursor */
+            cursor: number;
+            /** Kept */
+            kept: number;
+            /** Not Primary */
+            not_primary: number;
+            /** Dropped */
+            dropped: number;
+            /** Errors */
+            errors: number;
+            /** Contacts Total */
+            contacts_total: number;
+            /** Contacts Done */
+            contacts_done: number;
+            /** Removed */
+            removed: number;
+            /** Note */
+            note?: string | null;
+            /** Error */
+            error?: string | null;
+            /** Pages */
+            pages: number;
+            /** Max Candidates */
+            max_candidates: number;
+            /** Remove Stale */
+            remove_stale: boolean;
+            /** Created By */
+            created_by: string;
+            /** Created At */
+            created_at: string;
+            /** Started At */
+            started_at?: string | null;
+            /** Finished At */
+            finished_at?: string | null;
+        };
         /** LoginBody */
         LoginBody: {
             /** Email */
@@ -693,6 +936,129 @@ export interface components {
             company_name?: string | null;
             /** Consent Version */
             consent_version?: string | null;
+        };
+        /** RoleDefinition */
+        RoleDefinition: {
+            /** Name */
+            name: string;
+            /** Languages */
+            languages: string[];
+            /**
+             * Keywords
+             * @default []
+             */
+            keywords: string[];
+            /** Locations */
+            locations: string[];
+            /**
+             * Exclude Locations
+             * @default []
+             */
+            exclude_locations: string[];
+            /**
+             * Min Years
+             * @default 0
+             */
+            min_years: number;
+            /**
+             * Max Years
+             * @default 50
+             */
+            max_years: number;
+            /**
+             * Min Public Repos
+             * @default 0
+             */
+            min_public_repos: number;
+            /**
+             * Active Within Months
+             * @default 12
+             */
+            active_within_months: number;
+            /**
+             * Min Language Share
+             * @default 0
+             */
+            min_language_share: number;
+            /**
+             * Min Keyword Repos
+             * @default 0
+             */
+            min_keyword_repos: number;
+            /** Manifest File */
+            manifest_file?: string | null;
+            /**
+             * Manifest Contains
+             * @default []
+             */
+            manifest_contains: string[];
+            /** Role Title */
+            role_title?: string | null;
+            budget?: components["schemas"]["BudgetIn"] | null;
+        };
+        /** RoleDefinitionOut */
+        RoleDefinitionOut: {
+            /** Name */
+            name: string;
+            /** Languages */
+            languages: string[];
+            /**
+             * Keywords
+             * @default []
+             */
+            keywords: string[];
+            /** Locations */
+            locations: string[];
+            /**
+             * Exclude Locations
+             * @default []
+             */
+            exclude_locations: string[];
+            /**
+             * Min Years
+             * @default 0
+             */
+            min_years: number;
+            /**
+             * Max Years
+             * @default 50
+             */
+            max_years: number;
+            /**
+             * Min Public Repos
+             * @default 0
+             */
+            min_public_repos: number;
+            /**
+             * Active Within Months
+             * @default 12
+             */
+            active_within_months: number;
+            /**
+             * Min Language Share
+             * @default 0
+             */
+            min_language_share: number;
+            /**
+             * Min Keyword Repos
+             * @default 0
+             */
+            min_keyword_repos: number;
+            /** Manifest File */
+            manifest_file?: string | null;
+            /**
+             * Manifest Contains
+             * @default []
+             */
+            manifest_contains: string[];
+            /** Role Title */
+            role_title?: string | null;
+            budget?: components["schemas"]["BudgetOut"] | null;
+            /**
+             * Candidates
+             * @default 0
+             */
+            candidates: number;
         };
         /** RoleOut */
         RoleOut: {
@@ -1341,6 +1707,117 @@ export interface operations {
             };
         };
     };
+    create_role_roles_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-tenant"?: string | null;
+                "x-user-id"?: string | null;
+                "x-service-key"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RoleDefinition"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RoleDefinitionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_role_roles__name__get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-tenant"?: string | null;
+                "x-user-id"?: string | null;
+                "x-service-key"?: string | null;
+            };
+            path: {
+                name: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RoleDefinitionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_role_roles__name__put: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-tenant"?: string | null;
+                "x-user-id"?: string | null;
+                "x-service-key"?: string | null;
+            };
+            path: {
+                name: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RoleDefinition"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RoleDefinitionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     set_default_template_roles__name__default_template_put: {
         parameters: {
             query?: never;
@@ -1441,6 +1918,219 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RoleOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_jobs_jobs_get: {
+        parameters: {
+            query?: {
+                active?: boolean;
+                limit?: number;
+            };
+            header?: {
+                "x-tenant"?: string | null;
+                "x-user-id"?: string | null;
+                "x-service-key"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_job_jobs_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-tenant"?: string | null;
+                "x-user-id"?: string | null;
+                "x-service-key"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["JobCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_job_jobs__job_id__get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-tenant"?: string | null;
+                "x-user-id"?: string | null;
+                "x-service-key"?: string | null;
+            };
+            path: {
+                job_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    pause_job_jobs__job_id__pause_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-tenant"?: string | null;
+                "x-user-id"?: string | null;
+                "x-service-key"?: string | null;
+            };
+            path: {
+                job_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    resume_job_jobs__job_id__resume_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-tenant"?: string | null;
+                "x-user-id"?: string | null;
+                "x-service-key"?: string | null;
+            };
+            path: {
+                job_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    cancel_job_jobs__job_id__cancel_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-tenant"?: string | null;
+                "x-user-id"?: string | null;
+                "x-service-key"?: string | null;
+            };
+            path: {
+                job_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobOut"];
                 };
             };
             /** @description Validation Error */

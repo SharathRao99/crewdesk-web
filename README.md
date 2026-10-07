@@ -24,3 +24,15 @@ pnpm dev                       # http://localhost:3100
 ## How it talks to the API
 
 The browser only calls `/api/backend/*`. That route handler adds the secret service key, which never reaches the browser. Until sign-in exists (Phase 1) it forwards `/health` only and refuses everything else.
+
+## When the disk is nearly full
+
+Builds and caches can fail or hang a database when the disk has only a few hundred MB free. Keep them in memory instead (macOS):
+
+```bash
+scripts/ramdisk.sh up .next-e2e 600   # then: pnpm test:e2e
+scripts/ramdisk.sh up .next 500       # then: pnpm dev
+scripts/ramdisk.sh down .next-e2e     # eject when finished
+```
+
+Contents vanish on eject or restart; they are only caches and are rebuilt.

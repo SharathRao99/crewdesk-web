@@ -1,17 +1,19 @@
 "use client";
 
 import { useForm } from "@tanstack/react-form";
-import { Pencil } from "lucide-react";
+import { Copy, Pencil, Plus, Radar, SlidersHorizontal } from "lucide-react";
+import Link from "next/link";
 import { useState } from "react";
 import { z } from "zod";
 
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useRoles } from "@/features/candidates/queries";
+import { RunDialog } from "@/features/jobs/run-dialog";
 import type { RoleOut } from "@/lib/api/types";
 
 import { useClearBudget, useSetBudget } from "./queries";
@@ -30,18 +32,26 @@ const budgetSchema = z
 export function RolesPage() {
   const { data: roles, isError, refetch } = useRoles();
   const [editing, setEditing] = useState<RoleOut | null>(null);
+  const [running, setRunning] = useState<string | null>(null);
   return (
     <div className="mx-auto flex max-w-4xl flex-col gap-4">
-      <div>
-        <h1 className="text-xl font-semibold">Roles and budget</h1>
-        <p className="text-sm text-muted-foreground">Say what you can pay for each role. When a candidate answers the salary form, we show whether their expectation is within budget, a stretch, or over.</p>
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <h1 className="text-xl font-semibold">Roles and budget</h1>
+          <p className="text-sm text-muted-foreground">Describe who you are looking for, find them on GitHub, and say what you can pay. Salary answers are judged against the budget.</p>
+        </div>
+        <Link href="/roles/new" className={buttonVariants({ className: "h-10 shrink-0" })}><Plus /> New role</Link>
       </div>
       {isError ? (
         <div className="rounded-lg border py-10 text-center"><p className="font-medium">Could not load roles</p><Button className="mt-3 h-10" onClick={() => refetch()}>Try again</Button></div>
       ) : !roles ? (
         <Skeleton className="h-32 w-full" />
       ) : roles.length === 0 ? (
-        <div className="rounded-lg border border-dashed py-12 text-center text-sm text-muted-foreground">No roles yet. Ask an administrator to add one.</div>
+        <div className="rounded-lg border border-dashed py-12 text-center">
+          <p className="font-medium">No roles yet</p>
+          <p className="mt-1 text-sm text-muted-foreground">Create one to describe who you are looking for.</p>
+          <Link href="/roles/new" className={buttonVariants({ className: "mt-4 h-10" })}><Plus /> New role</Link>
+        </div>
       ) : (
         <ul className="flex flex-col gap-3">
           {roles.map((r) => (
@@ -52,7 +62,12 @@ export function RolesPage() {
                   <p className="text-sm text-muted-foreground">{r.candidates} candidates · {r.min_years}-{r.max_years} years</p>
                   <div className="mt-2 flex flex-wrap gap-1.5">{r.keywords.map((k) => <Badge key={k} variant="secondary">{k}</Badge>)}</div>
                 </div>
-                <Button variant="outline" className="h-10 shrink-0" onClick={() => setEditing(r)}><Pencil /> {r.budget ? "Edit budget" : "Set budget"}</Button>
+              </div>
+              <div className="mt-3 flex flex-wrap gap-2">
+                <Button className="h-10" onClick={() => setRunning(r.name)}><Radar /> Find people</Button>
+                <Link href={`/roles/${r.name}`} aria-label={`Edit the rules for ${r.name}`} className={buttonVariants({ variant: "outline", className: "h-10" })}><SlidersHorizontal /> Edit rules</Link>
+                <Link href={`/roles/new?copy=${encodeURIComponent(r.name)}`} aria-label={`Copy ${r.name}`} className={buttonVariants({ variant: "outline", className: "h-10" })}><Copy /> Copy</Link>
+                <Button variant="outline" className="h-10" onClick={() => setEditing(r)}><Pencil /> {r.budget ? "Edit budget" : "Set budget"}</Button>
               </div>
               <p className="mt-3 text-sm">
                 {r.budget ? (
@@ -65,6 +80,7 @@ export function RolesPage() {
           ))}
         </ul>
       )}
+      {running && <RunDialog role={running} onClose={() => setRunning(null)} />}
       {editing && <BudgetDialog key={editing.name} role={editing} onClose={() => setEditing(null)} />}
     </div>
   );

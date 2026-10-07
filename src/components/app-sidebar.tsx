@@ -1,25 +1,29 @@
 "use client";
 
-import { Briefcase, KeyRound, LogOut, Mail, Users } from "lucide-react";
+import { Briefcase, KeyRound, LogOut, Mail, Radar, Users } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 import { Button, buttonVariants } from "@/components/ui/button";
 import {
   Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarGroupContent, SidebarGroupLabel,
-  SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem, useSidebar,
+  SidebarHeader, SidebarMenu, SidebarMenuBadge, SidebarMenuButton, SidebarMenuItem, useSidebar,
 } from "@/components/ui/sidebar";
 import { logout } from "@/features/auth/actions";
+import { isActive } from "@/features/jobs/progress";
+import { useJobs } from "@/features/jobs/queries";
 
 const NAV = [
   { href: "/candidates", label: "Candidates", icon: Users },
   { href: "/roles", label: "Roles and budget", icon: Briefcase },
+  { href: "/jobs", label: "Sourcing runs", icon: Radar },
   { href: "/templates", label: "Email templates", icon: Mail },
 ];
 
 export function AppSidebar({ tenantName, email, role }: { tenantName: string; email: string; role: string }) {
   const pathname = usePathname();
   const { setOpenMobile } = useSidebar();
+  const active = useJobs().data?.filter(isActive).length ?? 0;
   const close = () => setOpenMobile(false); // on phones the menu is a drawer: close it after choosing
   return (
     <Sidebar>
@@ -42,6 +46,7 @@ export function AppSidebar({ tenantName, email, role }: { tenantName: string; em
                     <Icon />
                     <span>{label}</span>
                   </SidebarMenuButton>
+                  {href === "/jobs" && active > 0 && <SidebarMenuBadge aria-label={`${active} active`}>{active}</SidebarMenuBadge>}
                 </SidebarMenuItem>
               ))}
             </SidebarMenu>
