@@ -9,6 +9,29 @@ import { cn } from "@/lib/utils";
 
 import { STATUS_OPTIONS } from "./constants";
 
+const VERDICTS: Record<string, { label: string; tone: string }> = {
+  within: { label: "Within budget", tone: "bg-emerald-600 text-white" },
+  stretch: { label: "Stretch", tone: "bg-amber-500 text-black" },
+  over: { label: "Over budget", tone: "bg-destructive text-white" },
+};
+
+export function VerdictBadge({ verdict }: { verdict: string | null | undefined }) {
+  const v = verdict ? VERDICTS[verdict] : undefined;
+  return v ? <Badge className={v.tone}>{v.label}</Badge> : null;
+}
+
+/** What the candidate said they expect, with how it sits against the budget. */
+export function Expectation({ item }: { item: Pick<CandidateListItem, "screening" | "budget_verdict"> }) {
+  if (!item.screening) return <span className="text-xs text-muted-foreground">Not answered</span>;
+  return (
+    <div className="flex flex-col items-start gap-1">
+      <span className="text-sm font-medium tabular-nums">{item.screening.expected_ctc} lakh</span>
+      <span className="text-xs text-muted-foreground">{item.screening.notice_days === 0 ? "Immediate" : `${item.screening.notice_days}d notice`}</span>
+      <VerdictBadge verdict={item.budget_verdict} />
+    </div>
+  );
+}
+
 export function ScoreBadge({ score, className }: { score: number; className?: string }) {
   const tone = score >= 80 ? "bg-emerald-600 text-white" : score >= 60 ? "bg-amber-500 text-black" : "bg-muted text-foreground";
   return (

@@ -9,7 +9,7 @@ import type { CandidateListItem } from "@/lib/api/types";
 import { cn } from "@/lib/utils";
 
 import type { SORTS } from "./constants";
-import { ContactLines, LinkChips, ScoreBadge, StatusSelect } from "./ui-bits";
+import { ContactLines, Expectation, LinkChips, ScoreBadge, StatusSelect } from "./ui-bits";
 
 // Sorting and paging happen on the server (they are in the URL), so the table only builds the
 // rows and cells. Features and the empty fallback live at module scope so they stay stable.
@@ -18,7 +18,7 @@ const helper = createColumnHelper<typeof features, CandidateListItem>();
 const EMPTY: CandidateListItem[] = [];
 
 type Sort = (typeof SORTS)[number];
-const SORT_BY_COLUMN: Record<string, Sort> = { score: "score", candidate: "name", years: "est_years", active: "last_active", status: "status" };
+const SORT_BY_COLUMN: Record<string, Sort> = { score: "score", candidate: "name", years: "est_years", active: "last_active", status: "status", expectation: "expected_ctc" };
 
 type Props = {
   rows: CandidateListItem[] | undefined;
@@ -54,6 +54,7 @@ export function CandidateTable({ rows, sort, order, onSort, onOpen, onStatus }: 
         helper.display({ id: "years", header: "~Years", cell: ({ row }) => <span className="tabular-nums">{row.original.est_years ?? "-"}</span> }),
         helper.display({ id: "links", header: "Links", cell: ({ row }) => <LinkChips c={row.original} className="max-w-52" /> }),
         helper.display({ id: "contact", header: "Contact", cell: ({ row }) => <ContactLines email={row.original.email} phone={row.original.phone} /> }),
+        helper.display({ id: "expectation", header: "Expects", cell: ({ row }) => <Expectation item={row.original} /> }),
         helper.display({
           id: "status",
           header: "Status",

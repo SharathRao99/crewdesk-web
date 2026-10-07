@@ -4,7 +4,7 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tansta
 import { toast } from "sonner";
 
 import { api, errorMessage } from "@/lib/api/browser";
-import type { CandidateDetail, CandidateList, DraftOut } from "@/lib/api/types";
+import type { CandidateDetail, CandidateList, DraftOut, ScreeningOut } from "@/lib/api/types";
 
 import { PAGE_SIZE } from "./constants";
 import type { Filters } from "./filters";
@@ -18,10 +18,12 @@ export const candidateKeys = {
   draft: (role: string, login: string, templateId: string, sender: string) => ["candidates", "draft", role, login, templateId, sender] as const,
   facets: (role: string) => ["candidates", "facets", role] as const,
   roles: ["roles"] as const,
+  me: ["me"] as const,
+  screening: (role: string, login: string) => ["candidates", "screening", role, login] as const,
   templates: (role: string) => ["templates", role] as const,
 };
 
-export type ListParams = Pick<Filters, "q" | "status" | "min" | "email" | "phone" | "linkedin" | "portfolio" | "loc" | "sort" | "order" | "page"> & { role: string };
+export type ListParams = Pick<Filters, "q" | "status" | "min" | "email" | "phone" | "linkedin" | "portfolio" | "loc" | "sort" | "order" | "page" | "answered" | "budget"> & { role: string };
 
 /** The query string the API expects, from the URL-backed filters. */
 export function listQuery(f: ListParams) {
@@ -35,6 +37,8 @@ export function listQuery(f: ListParams) {
     has_phone: f.phone || undefined,
     has_linkedin: f.linkedin || undefined,
     has_portfolio: f.portfolio || undefined,
+    answered: f.answered ? f.answered === "yes" : undefined,
+    budget: f.budget ?? undefined,
     sort: f.sort,
     order: f.order,
     limit: PAGE_SIZE,
@@ -157,5 +161,65 @@ export function useUpdateCandidate() {
       client.invalidateQueries({ queryKey: candidateKeys.events(patch.role, patch.login) });
       client.invalidateQueries({ queryKey: ["candidates", "facets"] });
     },
+  });
+}
+
+
+export function useMe() {
+  return useQuery({
+    queryKey: candidateKeys.me,
+    queryFn: async () => {
+      const { data } = await api.GET("/me");
+      if (!data) throw new Error("Could not load your account");
+      return data;
+    },
+    staleTime: 5 * 60_000,
+  });
+}
+
+/** The candidate's form link or answers, and whether they fit the role's budget. */
+export function useScreening(role: string | undefined, login: string | undefined) {
+  return useQuery({
+    queryKey: candidateKeys.screening(role ?? "", login ?? ""),
+    enabled: !!role && !!login,
+    queryFn: async (): Promise<ScreeningOut> => {
+      const { data } = await api.GET("/candidates/{role}/{login}/screening", { params: { path: { role: role!, login: login! } } });
+      if (!data) throw new Error("Could not load the form status");
+      return data;
+    },
+  });
+}
+
+/** Cancel the open link (if any) and make a new one. */
+export function useNewScreeningLink() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ role, login }: { role: string; login: string }) => {
+      const { data, error, response } = await api.POST("/candidates/{role}/{login}/screening-link", { params: { path: { role, login } } });
+      if (!data) throw new Error(await errorMessage(error, response));
+      return data;
+    },
+    onSuccess: (_d, { role, login }) => {
+      client.invalidateQueries({ queryKey: candidateKeys.screening(role, login) });
+      client.invalidateQueries({ queryKey: ["candidates", "draft"] }); // drafts carry the link
+    },
+    onError: (e) => toast.error(e.message),
+  });
+}
+
+/** Permanently remove a candidate and everything held about them. Administrators only. */
+export function useDeleteCandidate() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ role, login }: { role: string; login: string }) => {
+      const { response, error } = await api.DELETE("/candidates/{role}/{login}", { params: { path: { role, login } } });
+      if (!response.ok) throw new Error(await errorMessage(error, response));
+    },
+    onSuccess: () => {
+      toast.success("Candidate deleted");
+      client.invalidateQueries({ queryKey: candidateKeys.all });
+      client.invalidateQueries({ queryKey: candidateKeys.roles });
+    },
+    onError: (e) => toast.error(e.message),
   });
 }

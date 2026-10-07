@@ -6,6 +6,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 
 import { Button, buttonVariants } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -15,12 +16,12 @@ import { Textarea } from "@/components/ui/textarea";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useTemplates } from "@/features/templates/queries";
 import type { CandidateDetail, DraftOut } from "@/lib/api/types";
-import { composeUrl, copyRich } from "@/lib/mail";
+import { composeUrl, copyPlain, copyRich } from "@/lib/mail";
 import { cn } from "@/lib/utils";
 
 import { useOutreachStore } from "./outreach-store";
-import { useCandidate, useDraft, useEvents, useUpdateCandidate } from "./queries";
-import { ContactLines, LinkChips, ScoreBadge, StatusSelect } from "./ui-bits";
+import { useCandidate, useDeleteCandidate, useDraft, useEvents, useMe, useNewScreeningLink, useScreening, useUpdateCandidate } from "./queries";
+import { ContactLines, LinkChips, ScoreBadge, StatusSelect, VerdictBadge } from "./ui-bits";
 
 type Props = {
   target: { role: string; login: string } | null;
@@ -53,7 +54,7 @@ export function DetailSheet({ target, onClose, onStep, canStep }: Props) {
         <div className="flex-1 overflow-y-auto px-4 pb-8">
           {isError && <p role="alert" className="py-6 text-sm text-destructive">{error.message}</p>}
           {!c && !isError && <DetailSkeleton />}
-          {c && <DetailBody key={`${c.role}:${c.login}`} c={c} />}
+          {c && <DetailBody key={`${c.role}:${c.login}`} c={c} onDeleted={onClose} />}
         </div>
       </SheetContent>
     </Sheet>
@@ -79,8 +80,9 @@ function Section({ title, children }: { title: string; children: React.ReactNode
   );
 }
 
-function DetailBody({ c }: { c: CandidateDetail }) {
+function DetailBody({ c, onDeleted }: { c: CandidateDetail; onDeleted: () => void }) {
   const update = useUpdateCandidate();
+  const { data: me } = useMe();
   const { data: events } = useEvents(c.role, c.login);
   const [notes, setNotes] = useState(c.notes);
 
@@ -153,6 +155,8 @@ function DetailBody({ c }: { c: CandidateDetail }) {
 
       <Outreach c={c} />
 
+      <ScreeningSection c={c} />
+
       <Section title="Tracking">
         <StatusSelect value={c.status} label="Status" className="h-10 w-full" onChange={(status) => update.mutate({ role: c.role, login: c.login, status })} />
         <Label htmlFor="notes" className="mb-1 mt-3 block text-sm">Notes</Label>
@@ -180,7 +184,93 @@ function DetailBody({ c }: { c: CandidateDetail }) {
           </ul>
         )}
       </Section>
+
+      {me?.role === "admin" && <DeleteCandidate c={c} onDeleted={onDeleted} />}
     </>
+  );
+}
+
+function ScreeningSection({ c }: { c: CandidateDetail }) {
+  const { data: s, isError } = useScreening(c.role, c.login);
+  const issue = useNewScreeningLink();
+  const [confirm, setConfirm] = useState(false);
+
+  const copy = (url: string) => toast(copyPlain(url) ? "Link copied" : "Could not copy automatically. Select the link and copy it by hand.");
+  const create = () => issue.mutate({ role: c.role, login: c.login }, { onSuccess: () => setConfirm(false) });
+
+  return (
+    <Section title="Salary and notice period">
+      {isError && <p role="alert" className="text-sm text-destructive">Could not load the form status.</p>}
+      {!s && !isError && <Skeleton className="h-16 w-full" />}
+      {s?.state === "answered" && s.answers && (
+        <div className="rounded-lg border p-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <VerdictBadge verdict={s.verdict} />
+            {!s.budget && <span className="text-xs text-muted-foreground">No budget is set for this role yet, so there is no verdict. Set one on the Roles page.</span>}
+          </div>
+          <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
+            <dt className="text-muted-foreground">Expects</dt><dd className="font-medium tabular-nums">{s.answers.expected_ctc} lakh a year</dd>
+            <dt className="text-muted-foreground">Earns now</dt><dd className="tabular-nums">{s.answers.current_ctc} lakh a year</dd>
+            <dt className="text-muted-foreground">Notice period</dt><dd>{s.answers.notice_days === 0 ? "Immediately available" : `${s.answers.notice_days} days`}</dd>
+            {s.budget && (<><dt className="text-muted-foreground">Your budget</dt><dd className="tabular-nums">up to {s.budget.max} lakh{s.budget.stretch_max ? `, stretch ${s.budget.stretch_max}` : ""}</dd></>)}
+          </dl>
+          {s.answers.comment && <p className="mt-3 whitespace-pre-wrap rounded-md bg-muted/50 p-2 text-sm">{s.answers.comment}</p>}
+          <p className="mt-2 text-xs text-muted-foreground">Answered {format(new Date(s.answers.submitted_at), "d MMM yyyy, HH:mm")}. Kept for 180 days.</p>
+        </div>
+      )}
+      {s?.state === "pending" && s.link_url && (
+        <div className="rounded-lg border p-3">
+          <p className="text-sm">Waiting for their answers. The link works once{s.expires_at ? ` and expires on ${format(new Date(s.expires_at), "d MMM yyyy")}` : ""}.</p>
+          <div className="mt-2 flex gap-2">
+            <Input readOnly value={s.link_url} aria-label="Form link" className="h-10 min-w-0 flex-1 font-mono text-xs" onFocus={(e) => e.currentTarget.select()} />
+            <Button className="h-10" variant="outline" onClick={() => copy(s.link_url!)}><Copy /> Copy</Button>
+          </div>
+          <p className="mt-2 text-xs text-muted-foreground">Add <code>{"{form_link}"}</code> to an email template and this link goes in automatically.</p>
+          <Button variant="ghost" size="sm" className="mt-1 h-9 px-0" onClick={() => setConfirm(true)}>Replace with a new link</Button>
+        </div>
+      )}
+      {(s?.state === "none" || s?.state === "expired") && (
+        <div className="rounded-lg border border-dashed p-3">
+          <p className="text-sm text-muted-foreground">{s.state === "expired" ? "The last link expired." : "No form link yet."} Make a private link that asks for current and expected salary and notice period.</p>
+          <Button className="mt-2 h-10" disabled={issue.isPending} onClick={create}>Create link</Button>
+        </div>
+      )}
+      <Dialog open={confirm} onOpenChange={setConfirm}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Replace the link?</DialogTitle>
+            <DialogDescription>The current link stops working. Use this if it was sent to the wrong place or you need a fresh 14 days.</DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button variant="outline" className="h-10" onClick={() => setConfirm(false)}>Keep it</Button>
+            <Button className="h-10" disabled={issue.isPending} onClick={create}>Replace</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </Section>
+  );
+}
+
+function DeleteCandidate({ c, onDeleted }: { c: CandidateDetail; onDeleted: () => void }) {
+  const [open, setOpen] = useState(false);
+  const remove = useDeleteCandidate();
+  return (
+    <Section title="Remove this person">
+      <p className="text-sm text-muted-foreground">If they ask to be removed, or you no longer need their details, delete everything held about them: profile, notes, history, form link and answers. This cannot be undone.</p>
+      <Button variant="outline" className="mt-2 h-10 text-destructive" onClick={() => setOpen(true)}>Delete candidate</Button>
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Delete {c.name || c.login} permanently?</DialogTitle>
+            <DialogDescription>Their profile, notes, history, form link and any answers are removed from your company for good.</DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button variant="outline" className="h-10" onClick={() => setOpen(false)}>Cancel</Button>
+            <Button variant="destructive" className="h-10" disabled={remove.isPending} onClick={() => remove.mutate({ role: c.role, login: c.login }, { onSuccess: () => { setOpen(false); onDeleted(); } })}>Delete permanently</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </Section>
   );
 }
 

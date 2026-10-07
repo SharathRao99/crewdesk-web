@@ -12,7 +12,7 @@ async function fillTemplate(page: Page, v: { name: string; role?: string; subjec
   await page.getByLabel("Name").fill(v.name);
   if (v.role) {
     await page.getByRole("combobox", { name: "Use for" }).click();
-    await page.getByRole("option", { name: v.role }).click();
+    await page.getByRole("option", { name: v.role, exact: true }).click();
   }
   await page.getByLabel("Subject").fill(v.subject);
   await page.getByLabel("Message").fill(v.body);
@@ -88,7 +88,7 @@ test("a role's default template is what that role's candidates are written with"
   await page.getByRole("button", { name: "Save template" }).click();
   await expect(page).toHaveURL(/\/templates$/);
 
-  await page.getByRole("combobox", { name: `Default template for ${role}` }).click();
+  await page.getByRole("combobox", { name: `Default template for ${role}`, exact: true }).click();
   await page.getByRole("option", { name }).click();
   await expect(page.getByText("Default template updated")).toBeVisible();
 

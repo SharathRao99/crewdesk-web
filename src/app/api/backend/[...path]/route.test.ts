@@ -94,11 +94,24 @@ describe("backend proxy", () => {
     expect(res.headers.get("content-type")).toBe("text/csv");
   });
 
-  it("ends the session when the API stops accepting the user", async () => {
-    fetchMock.mockResolvedValue(new Response("{}", { status: 403 }));
+  it("ends the session when the API says the user is no longer accepted", async () => {
+    fetchMock.mockResolvedValue(new Response("{}", { status: 401, headers: { "x-session": "ended" } }));
     const res = await GET(new Request(url("candidates")), ctx("candidates"));
     expect(res.status).toBe(401);
     expect(deleteCookie).toHaveBeenCalledWith("session");
+  });
+
+  it("keeps the session when an action is simply not allowed", async () => {
+    fetchMock.mockResolvedValue(new Response('{"detail":"Only an administrator can do this"}', { status: 403, headers: { "content-type": "application/json" } }));
+    const res = await DELETE(new Request(url("candidates/r/x"), { method: "DELETE", headers: same }), ctx("candidates", "r", "x"));
+    expect(res.status).toBe(403);
+    expect(deleteCookie).not.toHaveBeenCalled();
+  });
+
+  it("keeps the session on an ordinary 401 without the marker (for example a bad service key)", async () => {
+    fetchMock.mockResolvedValue(new Response("{}", { status: 401 }));
+    await GET(new Request(url("candidates")), ctx("candidates"));
+    expect(deleteCookie).not.toHaveBeenCalled();
   });
 
   it.each([["candidates", ".."], ["..", "x"], ["candidates", ""], ["a\\b"]])("rejects odd path %j", async (...segments) => {

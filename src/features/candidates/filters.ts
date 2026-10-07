@@ -16,6 +16,8 @@ export const filterParsers = {
   linkedin: parseAsBoolean.withDefault(false),
   portfolio: parseAsBoolean.withDefault(false),
   loc: parseAsString.withDefault(""),
+  answered: parseAsStringLiteral(["yes", "no"] as const), // has the candidate answered the form?
+  budget: parseAsStringLiteral(["within", "stretch", "over"] as const),
   sort: parseAsStringLiteral(SORTS).withDefault("score"),
   order: parseAsStringLiteral(["asc", "desc"] as const).withDefault("desc"),
   page: parseAsInteger.withDefault(1),

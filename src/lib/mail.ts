@@ -48,3 +48,20 @@ export function composeUrl(kind: ComposeKind, to: string, subject: string): stri
     ? `https://mail.google.com/mail/?view=cm&fs=1&to=${t}&su=${s}`
     : `https://outlook.office.com/mail/deeplink/compose?to=${t}&subject=${s}`;
 }
+
+/** Copy plain text (for example a link). Works without a secure context. Returns success. */
+export function copyPlain(text: string): boolean {
+  const box = document.createElement("textarea");
+  box.value = text;
+  box.style.cssText = "position:fixed;left:-9999px;top:0";
+  document.body.appendChild(box);
+  box.select();
+  let ok = false;
+  try {
+    ok = document.execCommand("copy");
+  } catch {
+    ok = false;
+  }
+  box.remove();
+  return ok;
+}

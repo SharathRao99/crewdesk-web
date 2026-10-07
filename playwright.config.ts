@@ -20,6 +20,8 @@ const apiEnv = {
   TENANT_DB_PREFIX: "e2e_t_",
   API_SERVICE_KEY: serviceKey,
   SECRETS_KEY: "ZmFrZS1rZXktZm9yLXRlc3RzLW9ubHktMDEyMzQ1Njc=",
+  PUBLIC_WEB_URL: `http://localhost:${WEB_PORT}`, // form links in emails point at the test web server
+  E2E_SEED_OUT: path.resolve(__dirname, "e2e/.seed.json"), // the seed writes ready-made form links here
 };
 
 export default defineConfig({
@@ -28,7 +30,7 @@ export default defineConfig({
   reporter: "list",
   // The dev server compiles each page the first time it is visited, which can take a few seconds.
   expect: { timeout: 10_000 },
-  use: { baseURL: `http://localhost:${WEB_PORT}`, channel: "chrome" }, // the installed Chrome, no browser download
+  use: { baseURL: `http://localhost:${WEB_PORT}`, channel: "chrome", screenshot: "only-on-failure" }, // the installed Chrome, no browser download
   projects: Object.entries(viewports).map(([name, viewport]) => ({
     name,
     use: { viewport, isMobile: name === "phone", hasTouch: name !== "desktop" },
@@ -43,7 +45,9 @@ export default defineConfig({
       timeout: 60_000,
     },
     {
-      command: `pnpm exec next dev --port ${WEB_PORT}`,
+      // A production build: no page compiles while the tests run (so no slow first visits), it uses less disk
+      // than the dev server, and it sends the real production headers.
+      command: `pnpm exec next build && pnpm exec next start --port ${WEB_PORT}`,
       env: {
         API_URL: `http://127.0.0.1:${API_PORT}`,
         API_SERVICE_KEY: serviceKey,
@@ -52,7 +56,7 @@ export default defineConfig({
       },
       url: `http://localhost:${WEB_PORT}/login`,
       reuseExistingServer: false,
-      timeout: 120_000,
+      timeout: 300_000,
     },
   ],
 });

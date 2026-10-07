@@ -4,7 +4,7 @@ import { MapPin } from "lucide-react";
 
 import type { CandidateListItem } from "@/lib/api/types";
 
-import { ContactLines, LinkChips, ScoreBadge, StatusSelect } from "./ui-bits";
+import { ContactLines, Expectation, LinkChips, ScoreBadge, StatusSelect } from "./ui-bits";
 
 /** The phone layout: one card per candidate, same data and actions as the table row. */
 export function CandidateCards({
@@ -30,6 +30,7 @@ export function CandidateCards({
           )}
           {c.repos.length > 0 && <div className="mt-1 truncate text-xs text-muted-foreground">{c.repos.slice(0, 3).join(", ")}</div>}
           <div className="mt-2"><ContactLines email={c.email} phone={c.phone} /></div>
+          {c.screening && <div className="mt-2 rounded-md bg-muted/50 p-2"><Expectation item={c} /></div>}
           <LinkChips c={c} className="mt-2" />
           <div className="mt-3">
             <StatusSelect value={c.status} label={`Status for ${c.name || c.login}`} onChange={(s) => onStatus(c, s)} className="h-10" />

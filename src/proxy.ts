@@ -11,7 +11,9 @@ export async function proxy(request: NextRequest) {
   const signedIn = Boolean(await readSession(request.cookies.get(SESSION_COOKIE)?.value));
   const { pathname } = request.nextUrl;
   const onAuthPage = pathname === "/login";
+  const publicPage = pathname.startsWith("/s/"); // the candidate form: no sign-in, and never redirected
 
+  if (publicPage) return NextResponse.next();
   if (!signedIn && !onAuthPage) {
     return NextResponse.redirect(new URL("/login", request.url));
   }

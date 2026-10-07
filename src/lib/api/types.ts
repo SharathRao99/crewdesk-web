@@ -12,3 +12,5 @@ export type DraftOut = S["DraftOut"];
 export type PreviewOut = S["PreviewOut"];
 export type PlaceholderOut = S["PlaceholderOut"];
 export type Facets = S["Facets"];
+export type ScreeningOut = S["ScreeningOut"];
+export type BudgetOut = S["BudgetOut"];

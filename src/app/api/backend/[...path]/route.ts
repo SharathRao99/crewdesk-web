@@ -14,12 +14,23 @@ import { SESSION_COOKIE } from "@/lib/session-core";
  *   data must come from this site (Origin check), on top of the SameSite cookie.
  */
 const PUBLIC_PATHS = new Set(["health"]);
+// The candidate form: one path shape, and only reading it or sending answers. The signed link in
+// the path is the credential, so these carry no user or company headers.
+const SCREENING_PATH = /^public\/screening\/[A-Za-z0-9._-]{10,200}$/;
+const SCREENING_METHODS = new Set(["GET", "POST"]);
 const WRITE_METHODS = new Set(["POST", "PUT", "PATCH", "DELETE"]);
 const PASS_THROUGH = ["content-type", "content-disposition"];
 
 type Ctx = { params: Promise<{ path: string[] }> };
 
 const json = (status: number, detail: string) => Response.json({ detail }, { status });
+
+/** The visitor's address, for rate limiting. Behind a real proxy this header is set by the platform;
+ *  without one it is missing and everyone shares a single bucket, which fails safe. */
+function clientAddress(request: Request): string {
+  const forwarded = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
+  return (forwarded || request.headers.get("x-real-ip") || "unknown").slice(0, 64);
+}
 
 async function handle(request: Request, { params }: Ctx): Promise<Response> {
   const { path } = await params;
@@ -29,7 +40,11 @@ async function handle(request: Request, { params }: Ctx): Promise<Response> {
     return json(400, "Invalid path");
   }
   const target = path.join("/");
-  const isPublic = PUBLIC_PATHS.has(target);
+  const screening = SCREENING_PATH.test(target);
+  if (target.startsWith("public/") && !(screening && SCREENING_METHODS.has(request.method))) {
+    return json(screening ? 405 : 404, "Not available here");
+  }
+  const isPublic = PUBLIC_PATHS.has(target) || screening;
 
   const session = isPublic ? null : await getSession();
   if (!isPublic && !session) return json(401, "Sign in required");
@@ -47,6 +62,7 @@ async function handle(request: Request, { params }: Ctx): Promise<Response> {
       headers: {
         "X-Service-Key": env.API_SERVICE_KEY,
         ...(session ? apiHeaders(session) : {}),
+        ...(screening ? { "X-Client-IP": clientAddress(request) } : {}),
         ...(write && incoming ? { "Content-Type": incoming } : {}),
       },
       body: write ? await request.text() : undefined,
@@ -54,8 +70,9 @@ async function handle(request: Request, { params }: Ctx): Promise<Response> {
       cache: "no-store",
     });
 
-    if (upstream.status === 403 && session) {
-      // The API no longer accepts this user (disabled). End the session instead of looping.
+    if (upstream.status === 401 && upstream.headers.get("x-session") === "ended") {
+      // The API no longer accepts this user (disabled, or their company was switched off): end the
+      // session instead of looping. A plain 403 means "not allowed" and passes through untouched.
       (await cookies()).delete(SESSION_COOKIE);
       return json(401, "Session ended");
     }

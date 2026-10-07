@@ -1,3 +1,6 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+
 import { expect, type Page } from "@playwright/test";
 
 export const INITIAL = "Initial-Pass-123";
@@ -26,4 +29,11 @@ export async function noSidewaysScroll(page: Page) {
 export async function openFilters(page: Page) {
   const toggle = page.getByRole("button", { name: /^Filters/ });
   if (await toggle.isVisible()) await toggle.click();
+}
+
+export const BASE = "http://localhost:3110";
+
+/** Ready-made form links the seed created for this project: one already answered, one expired. */
+export function seededLinks(project: string): { answered: string; expired: string } {
+  return JSON.parse(readFileSync(resolve(__dirname, ".seed.json"), "utf8"))[project];
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { KeyRound, LogOut, Mail, Users } from "lucide-react";
+import { Briefcase, KeyRound, LogOut, Mail, Users } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -13,6 +13,7 @@ import { logout } from "@/features/auth/actions";
 
 const NAV = [
   { href: "/candidates", label: "Candidates", icon: Users },
+  { href: "/roles", label: "Roles and budget", icon: Briefcase },
   { href: "/templates", label: "Email templates", icon: Mail },
 ];
 

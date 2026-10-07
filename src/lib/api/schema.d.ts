@@ -117,7 +117,11 @@ export interface paths {
         get: operations["get_candidate_candidates__role___login__get"];
         put?: never;
         post?: never;
-        delete?: never;
+        /**
+         * Delete Candidate
+         * @description Remove a candidate and everything held about them (notes, history, form links and answers).
+         */
+        delete: operations["delete_candidate_candidates__role___login__delete"];
         options?: never;
         head?: never;
         /** Patch Candidate */
@@ -135,6 +139,43 @@ export interface paths {
         get: operations["candidate_events_candidates__role___login__events_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/candidates/{role}/{login}/screening": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Screening */
+        get: operations["get_screening_candidates__role___login__screening_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/candidates/{role}/{login}/screening-link": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * New Screening Link
+         * @description Cancel any open link for this candidate and issue a fresh one (14 days, single use).
+         */
+        post: operations["new_screening_link_candidates__role___login__screening_link_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -187,6 +228,27 @@ export interface paths {
         put: operations["set_default_template_roles__name__default_template_put"];
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/roles/{name}/budget": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Set Budget
+         * @description What the company can pay for this role, in lakh per annum. Verdicts on form answers follow it.
+         */
+        put: operations["set_budget_roles__name__budget_put"];
+        post?: never;
+        /** Clear Budget */
+        delete: operations["clear_budget_roles__name__budget_delete"];
         options?: never;
         head?: never;
         patch?: never;
@@ -282,10 +344,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/public/screening/{token}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** State */
+        get: operations["state_public_screening__token__get"];
+        put?: never;
+        /** Submit */
+        post: operations["submit_public_screening__token__post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** BudgetIn */
+        BudgetIn: {
+            /** Min */
+            min?: number | null;
+            /** Max */
+            max: number;
+            /** Stretch Max */
+            stretch_max?: number | null;
+        };
+        /** BudgetOut */
+        BudgetOut: {
+            /** Min */
+            min?: number | null;
+            /** Max */
+            max: number;
+            /** Stretch Max */
+            stretch_max?: number | null;
+        };
         /** CandidateDetail */
         CandidateDetail: {
             /** Role */
@@ -328,6 +426,9 @@ export interface components {
              * @default false
              */
             hireable: boolean;
+            screening?: components["schemas"]["ScreeningSummary"] | null;
+            /** Budget Verdict */
+            budget_verdict?: string | null;
             /** Bio */
             bio?: string | null;
             /**
@@ -415,6 +516,9 @@ export interface components {
              * @default false
              */
             hireable: boolean;
+            screening?: components["schemas"]["ScreeningSummary"] | null;
+            /** Budget Verdict */
+            budget_verdict?: string | null;
         };
         /** CandidatePatch */
         CandidatePatch: {
@@ -427,6 +531,17 @@ export interface components {
         DefaultTemplateBody: {
             /** Template Id */
             template_id?: string | null;
+        };
+        /** DeletedOut */
+        DeletedOut: {
+            /** Candidates */
+            candidates: number;
+            /** Events */
+            events: number;
+            /** Links */
+            links: number;
+            /** Responses */
+            responses: number;
         };
         /** DraftIn */
         DraftIn: {
@@ -548,6 +663,37 @@ export interface components {
             /** Sample */
             sample: boolean;
         };
+        /** PublicAnswersIn */
+        PublicAnswersIn: {
+            /** Current Ctc */
+            current_ctc: number;
+            /** Expected Ctc */
+            expected_ctc: number;
+            /** Notice Days */
+            notice_days: number;
+            /** Comment */
+            comment?: string | null;
+            /** Consent */
+            consent: boolean;
+            /**
+             * Website
+             * @default
+             */
+            website: string;
+        };
+        /** PublicStateOut */
+        PublicStateOut: {
+            /** State */
+            state: string;
+            /** First Name */
+            first_name?: string | null;
+            /** Role Title */
+            role_title?: string | null;
+            /** Company Name */
+            company_name?: string | null;
+            /** Consent Version */
+            consent_version?: string | null;
+        };
         /** RoleOut */
         RoleOut: {
             /** Name */
@@ -569,6 +715,7 @@ export interface components {
              * @default 0
              */
             candidates: number;
+            budget?: components["schemas"]["BudgetOut"] | null;
         };
         /** Rule */
         Rule: {
@@ -582,6 +729,43 @@ export interface components {
             detail: string;
             /** Level */
             level: string;
+        };
+        /** ScreeningAnswers */
+        ScreeningAnswers: {
+            /** Current Ctc */
+            current_ctc: number;
+            /** Expected Ctc */
+            expected_ctc: number;
+            /** Notice Days */
+            notice_days: number;
+            /** Comment */
+            comment?: string | null;
+            /** Submitted At */
+            submitted_at: string;
+        };
+        /** ScreeningOut */
+        ScreeningOut: {
+            /** State */
+            state: string;
+            /** Link Url */
+            link_url?: string | null;
+            /** Expires At */
+            expires_at?: string | null;
+            answers?: components["schemas"]["ScreeningAnswers"] | null;
+            /** Verdict */
+            verdict?: string | null;
+            budget?: components["schemas"]["BudgetOut"] | null;
+        };
+        /** ScreeningSummary */
+        ScreeningSummary: {
+            /** Current Ctc */
+            current_ctc: number;
+            /** Expected Ctc */
+            expected_ctc: number;
+            /** Notice Days */
+            notice_days: number;
+            /** Answered At */
+            answered_at: string;
         };
         /** StatusCount */
         StatusCount: {
@@ -792,7 +976,9 @@ export interface operations {
                 has_phone?: boolean;
                 has_linkedin?: boolean;
                 has_portfolio?: boolean;
-                sort?: "score" | "name" | "est_years" | "last_active" | "status";
+                answered?: boolean | null;
+                budget?: ("within" | "stretch" | "over") | null;
+                sort?: "score" | "name" | "est_years" | "last_active" | "status" | "expected_ctc";
                 order?: "asc" | "desc";
                 limit?: number;
                 skip?: number;
@@ -898,6 +1084,42 @@ export interface operations {
             };
         };
     };
+    delete_candidate_candidates__role___login__delete: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-tenant"?: string | null;
+                "x-user-id"?: string | null;
+                "x-service-key"?: string | null;
+            };
+            path: {
+                role: string;
+                login: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeletedOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     patch_candidate_candidates__role___login__patch: {
         parameters: {
             query?: never;
@@ -961,6 +1183,78 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["EventOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_screening_candidates__role___login__screening_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-tenant"?: string | null;
+                "x-user-id"?: string | null;
+                "x-service-key"?: string | null;
+            };
+            path: {
+                role: string;
+                login: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScreeningOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    new_screening_link_candidates__role___login__screening_link_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-tenant"?: string | null;
+                "x-user-id"?: string | null;
+                "x-service-key"?: string | null;
+            };
+            path: {
+                role: string;
+                login: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScreeningOut"];
                 };
             };
             /** @description Validation Error */
@@ -1065,6 +1359,80 @@ export interface operations {
                 "application/json": components["schemas"]["DefaultTemplateBody"];
             };
         };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RoleOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_budget_roles__name__budget_put: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-tenant"?: string | null;
+                "x-user-id"?: string | null;
+                "x-service-key"?: string | null;
+            };
+            path: {
+                name: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BudgetIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RoleOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    clear_budget_roles__name__budget_delete: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-tenant"?: string | null;
+                "x-user-id"?: string | null;
+                "x-service-key"?: string | null;
+            };
+            path: {
+                name: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
         responses: {
             /** @description Successful Response */
             200: {
@@ -1330,6 +1698,78 @@ export interface operations {
                 };
                 content: {
                     "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    state_public_screening__token__get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-service-key"?: string | null;
+            };
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicStateOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    submit_public_screening__token__post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-service-key"?: string | null;
+            };
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PublicAnswersIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: boolean;
+                    };
                 };
             };
             /** @description Validation Error */

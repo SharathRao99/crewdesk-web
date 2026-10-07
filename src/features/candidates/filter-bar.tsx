@@ -13,6 +13,8 @@ import type { Facets, RoleOut } from "@/lib/api/types";
 import { SORTS, SORT_LABELS, STATUS_OPTIONS } from "./constants";
 import { useCandidateFilters } from "./filters";
 
+const ANSWER_ITEMS = [{ value: "any", label: "Any answers" }, { value: "yes", label: "Answered the form" }, { value: "no", label: "Not answered yet" }];
+const BUDGET_ITEMS = [{ value: "any", label: "Any budget" }, { value: "within", label: "Within budget" }, { value: "stretch", label: "Stretch" }, { value: "over", label: "Over budget" }];
 const MIN_SCORES = [0, 50, 60, 70, 80, 90].map((n) => ({ value: String(n), label: n === 0 ? "Any score" : `Score ${n}+` }));
 
 type Props = { roles: RoleOut[]; role: string; facets: Facets | undefined; onExport: (format: "xlsx" | "csv") => void; exportable: boolean };
@@ -31,7 +33,8 @@ export function FilterBar({ roles, role, facets, onExport, exportable }: Props) 
 
   const counts = Object.fromEntries((facets?.by_status ?? []).map((s) => [s.status, s.count]));
   const statusItems = [{ value: "all", label: `All statuses${facets ? ` (${facets.total})` : ""}` }, ...STATUS_OPTIONS.map((o) => ({ ...o, label: `${o.label}${facets ? ` (${counts[o.value] ?? 0})` : ""}` }))];
-  const active = [f.status, f.min, f.email, f.phone, f.linkedin, f.portfolio, f.loc].filter(Boolean).length;
+  const active = [f.status, f.min, f.email, f.phone, f.linkedin, f.portfolio, f.loc, f.answered, f.budget].filter(Boolean).length;
+  const hasBudget = Boolean(roles.find((r) => r.name === role)?.budget);
 
   const toggles: [keyof typeof f, string][] = [["email", "Has email"], ["phone", "Has phone"], ["linkedin", "Has LinkedIn"], ["portfolio", "Has portfolio"]];
 
@@ -64,6 +67,14 @@ export function FilterBar({ roles, role, facets, onExport, exportable }: Props) 
           <SelectTrigger aria-label="Minimum score" className="h-10 min-w-32"><SelectValue /></SelectTrigger>
           <SelectContent>{MIN_SCORES.map((o) => <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>)}</SelectContent>
         </Select>
+        <Select value={f.answered ?? "any"} items={ANSWER_ITEMS} onValueChange={(v) => setF({ answered: v === "yes" || v === "no" ? v : null, page: 1 })}>
+          <SelectTrigger aria-label="Form answers" className="h-10 min-w-40"><SelectValue /></SelectTrigger>
+          <SelectContent>{ANSWER_ITEMS.map((o) => <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>)}</SelectContent>
+        </Select>
+        <Select value={f.budget ?? "any"} items={BUDGET_ITEMS} disabled={!hasBudget} onValueChange={(v) => setF({ budget: v === "within" || v === "stretch" || v === "over" ? v : null, page: 1 })}>
+          <SelectTrigger aria-label="Budget" title={hasBudget ? undefined : "Set a budget for this role on the Roles page first"} className="h-10 min-w-36"><SelectValue /></SelectTrigger>
+          <SelectContent>{BUDGET_ITEMS.map((o) => <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>)}</SelectContent>
+        </Select>
         <Input value={f.loc} onChange={(e) => setF({ loc: e.target.value || null, page: 1 })} aria-label="Location" placeholder="Location" className="h-10 w-36" />
         <div className="flex flex-wrap gap-x-4 gap-y-2">
           {toggles.map(([key, label]) => (
@@ -77,7 +88,7 @@ export function FilterBar({ roles, role, facets, onExport, exportable }: Props) 
           <SelectTrigger aria-label="Sort by" className="h-10 min-w-36 lg:hidden"><SelectValue /></SelectTrigger>
           <SelectContent>{SORTS.map((s) => <SelectItem key={s} value={s}>Sort: {SORT_LABELS[s]}</SelectItem>)}</SelectContent>
         </Select>
-        <Button variant="ghost" className="h-10" onClick={() => { setText(""); setF({ q: null, status: null, min: null, email: null, phone: null, linkedin: null, portfolio: null, loc: null, sort: null, order: null, page: null }); }}>
+        <Button variant="ghost" className="h-10" onClick={() => { setText(""); setF({ q: null, status: null, min: null, email: null, phone: null, linkedin: null, portfolio: null, loc: null, answered: null, budget: null, sort: null, order: null, page: null }); }}>
           <RotateCcw /> Reset
         </Button>
         <div className="flex gap-2 md:ml-auto">
