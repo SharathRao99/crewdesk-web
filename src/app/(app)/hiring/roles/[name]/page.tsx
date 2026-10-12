@@ -1,7 +1,7 @@
 import { RoleEditor } from "@/features/roles/role-editor";
 import { requireSession } from "@/lib/session";
 
-export const metadata = { title: "Role · Talent Sourcer" };
+export const metadata = { title: "Role" };
 
 // "new" makes a role (optionally copied from another with ?copy=name); anything else edits that role.
 export default async function Page({ params, searchParams }: { params: Promise<{ name: string }>; searchParams: Promise<{ copy?: string }> }) {

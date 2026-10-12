@@ -21,7 +21,7 @@ export function JobsWatcher() {
     for (const job of jobs) {
       const was = before.get(job.id);
       if (!was || !["queued", "running", "paused"].includes(was) || isActive(job)) continue;
-      const open = { label: "View", onClick: () => router.push(`/jobs/${job.id}`) };
+      const open = { label: "View", onClick: () => router.push(`/hiring/jobs/${job.id}`) };
       if (job.status === "done") toast.success(`Finished: ${job.role}. Found ${job.kept} people.`, { action: open, duration: 15_000 });
       else if (job.status === "failed") toast.error(`A run for ${job.role} stopped with an error.`, { action: open, duration: 15_000 });
     }

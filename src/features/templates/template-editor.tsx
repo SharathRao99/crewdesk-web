@@ -40,7 +40,7 @@ export function TemplateEditor({ id }: { id: string | null }) {
     return (
       <div className="mx-auto max-w-md py-16 text-center">
         <p className="font-medium">This template no longer exists</p>
-        <Link href="/templates" className={buttonVariants({ className: "mt-4 h-10" })}>Back to templates</Link>
+        <Link href="/hiring/templates" className={buttonVariants({ className: "mt-4 h-10" })}>Back to templates</Link>
       </div>
     );
   }
@@ -67,7 +67,7 @@ function EditorForm({ id, initial }: { id: string | null; initial: TemplateValue
       try {
         await save.mutateAsync({ name: value.name, subject: value.subject, body: value.body, role: value.role || null });
         toast.success(id ? "Template saved" : "Template created");
-        router.push("/templates");
+        router.push("/hiring/templates");
       } catch (e) {
         setServerError((e as Error).message); // e.g. an unknown placeholder, which only the server knows about
       }
@@ -101,7 +101,7 @@ function EditorForm({ id, initial }: { id: string | null; initial: TemplateValue
 
   return (
     <div className="mx-auto max-w-5xl">
-      <Link href="/templates" className={buttonVariants({ variant: "ghost", className: "-ml-3 mb-2 h-9" })}><ArrowLeft /> Templates</Link>
+      <Link href="/hiring/templates" className={buttonVariants({ variant: "ghost", className: "-ml-3 mb-2 h-9" })}><ArrowLeft /> Templates</Link>
       <h1 className="text-xl font-semibold">{id ? "Edit template" : "New template"}</h1>
 
       <div className="mt-4 grid gap-6 lg:grid-cols-2">
@@ -168,7 +168,7 @@ function EditorForm({ id, initial }: { id: string | null; initial: TemplateValue
             <form.Subscribe selector={(s) => s.isSubmitting}>
               {(submitting) => <Button type="submit" className="h-10" disabled={submitting}>{submitting ? "Saving…" : "Save template"}</Button>}
             </form.Subscribe>
-            <Link href="/templates" className={buttonVariants({ variant: "outline", className: "h-10" })}>Cancel</Link>
+            <Link href="/hiring/templates" className={buttonVariants({ variant: "outline", className: "h-10" })}>Cancel</Link>
           </div>
         </form>
 

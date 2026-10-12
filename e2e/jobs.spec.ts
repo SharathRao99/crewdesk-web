@@ -19,7 +19,7 @@ test.describe("role builder", () => {
   test("build a role, read what it means in plain words, save it, and edit it later", async ({ page }, info) => {
     test.slow();
     const name = `built-${info.project.name}`;
-    await page.goto("/roles/new");
+    await page.goto("/hiring/roles/new");
     await page.getByLabel("Name", { exact: true }).fill(name);
     await page.getByLabel("Title for emails (optional)").fill("React Developer");
     await tag(page, "Main languages", "JavaScript", "TypeScript");
@@ -38,7 +38,7 @@ test.describe("role builder", () => {
     await expect(summary.getByText(/up to 18 lakh a year, stretch to 21/)).toBeVisible();
 
     await page.getByRole("button", { name: "Save role" }).click();
-    await expect(page).toHaveURL(/\/roles$/);
+    await expect(page).toHaveURL(/\/hiring\/roles$/);
     await expect(card(page, name).getByText("18 lakh")).toBeVisible();
 
     // Editing: the name is fixed, rules change, nothing else is lost.
@@ -48,7 +48,7 @@ test.describe("role builder", () => {
     await expect(page.getByRole("button", { name: "Remove TypeScript" })).toBeVisible(); // the saved languages came back
     await page.getByLabel("Most years of experience").fill("9");
     await page.getByRole("button", { name: "Save role" }).click();
-    await expect(page).toHaveURL(/\/roles$/);
+    await expect(page).toHaveURL(/\/hiring\/roles$/);
     await page.getByRole("link", { name: `Edit the rules for ${name}` }).click();
     await expect(page.getByLabel("Most years of experience")).toHaveValue("9");
     await expect(page.getByLabel("The most you can pay")).toHaveValue("18");
@@ -56,7 +56,7 @@ test.describe("role builder", () => {
 
   test("mistakes are explained and nothing is saved until they are fixed", async ({ page }, info) => {
     const name = `bad-${info.project.name}`;
-    await page.goto("/roles/new");
+    await page.goto("/hiring/roles/new");
     await page.getByLabel("Name", { exact: true }).fill("Not Valid");
     await page.getByRole("button", { name: "Save role" }).click();
     await expect(page.getByText(/3 to 50 characters: lowercase letters/)).toBeVisible();
@@ -73,17 +73,17 @@ test.describe("role builder", () => {
     await page.getByRole("button", { name: "Save role" }).click();
     await expect(page.getByText("The maximum cannot be below the minimum")).toBeVisible();
     await expect(page.getByText("The stretch limit must be at or above")).toBeVisible();
-    await expect(page).toHaveURL(/\/roles\/new$/);
+    await expect(page).toHaveURL(/\/hiring\/roles\/new$/);
 
     await page.getByLabel("Least years of experience").fill("2");
     await page.getByLabel("Stretch limit").fill("12");
     await page.getByRole("button", { name: "Save role" }).click();
-    await expect(page).toHaveURL(/\/roles$/); // fixing the fields and sending again works
+    await expect(page).toHaveURL(/\/hiring\/roles$/); // fixing the fields and sending again works
   });
 
   test("a role can be copied, and a name that is taken is refused", async ({ page }, info) => {
     const main = roleFor(info.project.name);
-    await page.goto("/roles");
+    await page.goto("/hiring/roles");
     await page.getByRole("link", { name: `Copy ${main}`, exact: true }).click();
     await expect(page.getByLabel("Name", { exact: true })).toHaveValue(`${main}-copy`);
     await expect(page.getByText("PHP", { exact: true }).first()).toBeVisible(); // the rules came across
@@ -93,7 +93,7 @@ test.describe("role builder", () => {
   });
 
   test("the editor fits a phone", async ({ page }) => {
-    await page.goto("/roles/new");
+    await page.goto("/hiring/roles/new");
     await expect(page.getByRole("heading", { name: "New role" })).toBeVisible();
     await noSidewaysScroll(page);
   });
@@ -107,7 +107,7 @@ test.describe("sourcing runs", () => {
   test("start a run, then pause, resume and cancel it", async ({ page }, info) => {
     test.slow();
     const role = `run-${info.project.name}`;
-    await page.goto("/roles");
+    await page.goto("/hiring/roles");
     await makeRole(page, role);
     await page.reload();
 
@@ -117,7 +117,7 @@ test.describe("sourcing runs", () => {
     await page.getByLabel("Stop after checking").fill("50");
     await page.getByRole("button", { name: "Start run" }).click();
 
-    await expect(page).toHaveURL(/\/jobs\/[0-9a-f]{24}$/);
+    await expect(page).toHaveURL(/\/hiring\/jobs\/[0-9a-f]{24}$/);
     await expect(page.getByRole("heading", { name: role })).toBeVisible();
     await expect(page.getByText("Waiting for the worker").first()).toBeVisible(); // no worker runs in browser tests
     await expect(page.getByText(`Queued by ${readyEmail(info.project.name, "a")}`)).toBeVisible();
@@ -133,14 +133,14 @@ test.describe("sourcing runs", () => {
 
   test("a second run for the same role cannot be started while one is open", async ({ page }, info) => {
     const role = `dup-${info.project.name}`;
-    await page.goto("/roles");
+    await page.goto("/hiring/roles");
     await makeRole(page, role);
     await page.reload();
     await card(page, role).getByRole("button", { name: "Find people" }).click();
     await page.getByRole("button", { name: "Start run" }).click();
-    await expect(page).toHaveURL(/\/jobs\//);
+    await expect(page).toHaveURL(/\/hiring\/jobs\//);
 
-    await page.goto("/roles");
+    await page.goto("/hiring/roles");
     await card(page, role).getByRole("button", { name: "Find people" }).click();
     await page.getByRole("button", { name: "Start run" }).click();
     await expect(page.getByRole("alert").filter({ hasText: "already queued, running or paused" })).toBeVisible();
@@ -149,25 +149,25 @@ test.describe("sourcing runs", () => {
   test("you are told when a run finishes, wherever you are", async ({ page }, info) => {
     test.slow();
     const role = `fin-${info.project.name}`;
-    await page.goto("/roles");
+    await page.goto("/hiring/roles");
     await makeRole(page, role);
     await page.reload();
     await card(page, role).getByRole("button", { name: "Find people" }).click();
     await page.getByRole("button", { name: "Start run" }).click();
-    await expect(page).toHaveURL(/\/jobs\//);
+    await expect(page).toHaveURL(/\/hiring\/jobs\//);
 
-    await page.goto("/templates"); // somewhere else entirely
+    await page.goto("/hiring/templates"); // somewhere else entirely
     await expect(page.getByRole("heading", { name: "Email templates" })).toBeVisible();
     finishRun(role, 7); // the worker finishes it
     await expect(page.getByText(`Finished: ${role}. Found 7 people.`)).toBeVisible({ timeout: 20_000 });
-    await page.goto("/jobs");
+    await page.goto("/hiring/jobs");
     await expect(page.getByRole("listitem").filter({ hasText: role }).getByText("Finished", { exact: true })).toBeVisible();
   });
 
   test("running, finished and failed runs show what they should", async ({ page }, info) => {
     const main = roleFor(info.project.name);
     const trash = `${main}-trash`;
-    await page.goto("/jobs");
+    await page.goto("/hiring/jobs");
     const running = page.getByRole("listitem").filter({ hasText: trash });
     await expect(running.getByText("Running", { exact: true })).toBeVisible();
     await expect(running.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "36"); // 40 of 100 checked
@@ -194,9 +194,9 @@ test.describe("sourcing runs", () => {
   test("another company sees none of this, and cannot start a run without a GitHub token", async ({ browser }, info) => {
     const page = await (await browser.newContext()).newPage();
     await loginAs(page, readyEmail(info.project.name, "b"));
-    await page.goto("/jobs");
+    await page.goto("/hiring/jobs");
     await expect(page.getByText("No runs yet")).toBeVisible();
-    await page.goto("/roles");
+    await page.goto("/hiring/roles");
     await makeRole(page, `b-${info.project.name}`);
     await page.reload();
     await page.getByRole("button", { name: "Find people" }).first().click();

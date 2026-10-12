@@ -2,10 +2,10 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Talent Sourcer",
-    short_name: "Sourcer",
-    description: "Find, score and contact developers for your open roles.",
-    start_url: "/candidates",
+    name: "Crewdesk",
+    short_name: "Crewdesk",
+    description: "Hiring and people management for your company.",
+    start_url: "/",
     scope: "/",
     display: "standalone",
     background_color: "#ffffff",

@@ -19,7 +19,7 @@ test("lists candidates best first and reads every filter from the URL", async ({
   test.slow(); // eight page loads in one test
   const role = roleFor(info.project.name);
   const at = async (query: string) => {
-    await page.goto(`/candidates?role=${role}${query}`);
+    await page.goto(`/hiring/candidates?role=${role}${query}`);
     return visibleNames(page);
   };
   expect(await at("")).toEqual(NAMES);
@@ -30,12 +30,12 @@ test("lists candidates best first and reads every filter from the URL", async ({
   expect(await at("&q=cy")).toEqual(["Cy"]);
   expect(await at("&sort=name&order=desc")).toEqual(["Cy", "Bob", "Ann"]);
 
-  await page.goto(`/candidates?role=${role}&status=hired`);
+  await page.goto(`/hiring/candidates?role=${role}&status=hired`);
   await expect(page.getByText("No candidates match these filters")).toBeVisible();
 });
 
 test("fits the screen without sideways scrolling, with and without the panel open", async ({ page }, info) => {
-  await page.goto(`/candidates?role=${roleFor(info.project.name)}`);
+  await page.goto(`/hiring/candidates?role=${roleFor(info.project.name)}`);
   await visibleNames(page);
   await noSidewaysScroll(page);
   await page.getByRole("button", { name: "Ann", exact: true }).click();
@@ -45,7 +45,7 @@ test("fits the screen without sideways scrolling, with and without the panel ope
 
 test("searching narrows the list as you type and is kept in the URL", async ({ page }, info) => {
   const role = roleFor(info.project.name);
-  await page.goto(`/candidates?role=${role}`);
+  await page.goto(`/hiring/candidates?role=${role}`);
   await visibleNames(page);
   await page.getByLabel("Search candidates").fill("bob");
   await expect.poll(async () => visibleNames(page)).toEqual(["Bob"]);
@@ -55,7 +55,7 @@ test("searching narrows the list as you type and is kept in the URL", async ({ p
 });
 
 test("a status change is saved and survives a reload", async ({ page }, info) => {
-  await page.goto(`/candidates?role=${roleFor(info.project.name)}`);
+  await page.goto(`/hiring/candidates?role=${roleFor(info.project.name)}`);
   await visibleNames(page);
   await page.getByRole("combobox", { name: "Status for Bob" }).click();
   await page.getByRole("option", { name: "Contacted" }).click();
@@ -67,7 +67,7 @@ test("a status change is saved and survives a reload", async ({ page }, info) =>
 
 test("the detail panel explains the score, is addressable by URL and closes with Escape", async ({ page }, info) => {
   const role = roleFor(info.project.name);
-  await page.goto(`/candidates?role=${role}`);
+  await page.goto(`/hiring/candidates?role=${role}`);
   await visibleNames(page);
   await page.getByRole("button", { name: "Cy", exact: true }).click();
 
@@ -86,7 +86,7 @@ test("the detail panel explains the score, is addressable by URL and closes with
 });
 
 test("previous and next move through the list inside the panel", async ({ page }, info) => {
-  await page.goto(`/candidates?role=${roleFor(info.project.name)}`);
+  await page.goto(`/hiring/candidates?role=${roleFor(info.project.name)}`);
   await visibleNames(page);
   await page.getByRole("button", { name: "Ann", exact: true }).click();
   const panel = page.getByRole("dialog");
@@ -98,7 +98,7 @@ test("previous and next move through the list inside the panel", async ({ page }
 
 test("notes are saved and appear in the history", async ({ page }, info) => {
   const role = roleFor(info.project.name);
-  await page.goto(`/candidates?role=${role}&c=${encodeURIComponent(`${role}:cy`)}`);
+  await page.goto(`/hiring/candidates?role=${role}&c=${encodeURIComponent(`${role}:cy`)}`);
   const panel = page.getByRole("dialog");
   await panel.getByLabel("Notes").fill("Called, will reply next week");
   await panel.getByRole("button", { name: "Save note" }).click();
@@ -113,7 +113,7 @@ test("notes are saved and appear in the history", async ({ page }, info) => {
 test("the email draft uses the template, opens a pre-addressed Gmail compose and marks the candidate contacted", async ({ page }, info) => {
   const role = roleFor(info.project.name);
   await page.context().route("https://mail.google.com/**", (route) => route.fulfill({ status: 200, contentType: "text/html", body: "<p>compose</p>" }));
-  await page.goto(`/candidates?role=${role}&c=${encodeURIComponent(`${role}:ann`)}`);
+  await page.goto(`/hiring/candidates?role=${role}&c=${encodeURIComponent(`${role}:ann`)}`);
   const panel = page.getByRole("dialog");
 
   await expect(panel.getByText("Role at Alpha Co")).toBeVisible(); // {company_name} filled in
@@ -133,7 +133,7 @@ test("the email draft uses the template, opens a pre-addressed Gmail compose and
 
 test("Excel and CSV exports download a file named after the role", async ({ page }, info) => {
   const role = roleFor(info.project.name);
-  await page.goto(`/candidates?role=${role}`);
+  await page.goto(`/hiring/candidates?role=${role}`);
   await visibleNames(page);
   await openFilters(page);
   const [excel] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Excel" }).click()]);
@@ -146,17 +146,17 @@ test("company B only ever sees its own candidate", async ({ browser }, info) => 
   const role = roleFor(info.project.name);
   const page = await (await browser.newContext()).newPage();
   await loginAs(page, readyEmail(info.project.name, "b"));
-  await page.goto(`/candidates?role=${role}`);
+  await page.goto(`/hiring/candidates?role=${role}`);
   expect(await visibleNames(page)).toEqual(["Zed"]);
   await expect(page.getByText("Beta Co").first()).toBeVisible();
   // Asking for company A's candidate by name finds nothing: the panel reports it is gone.
-  await page.goto(`/candidates?role=${role}&c=${encodeURIComponent(`${role}:ann`)}`);
+  await page.goto(`/hiring/candidates?role=${role}&c=${encodeURIComponent(`${role}:ann`)}`);
   await expect(page.getByText("This candidate no longer exists")).toBeVisible();
 });
 
 test("on a phone the filters sit behind a button", async ({ page }, info) => {
   test.skip(info.project.name !== "phone", "phone layout only");
-  await page.goto(`/candidates?role=${roleFor(info.project.name)}`);
+  await page.goto(`/hiring/candidates?role=${roleFor(info.project.name)}`);
   await visibleNames(page);
   await expect(page.getByRole("checkbox", { name: "Has phone" })).toBeHidden();
   await page.getByRole("button", { name: /^Filters/ }).click();

@@ -22,7 +22,7 @@ test.describe("recruiter", () => {
     const role = roleFor(info.project.name);
 
     // 1. Say what the role can pay.
-    await page.goto("/roles");
+    await page.goto("/hiring/roles");
     await roleCard(page, role).getByRole("button", { name: "Set budget" }).click();
     await page.getByLabel("The most you can pay").fill("15");
     await page.getByLabel("Stretch limit (optional)").fill("18");
@@ -30,7 +30,7 @@ test.describe("recruiter", () => {
     await expect(roleCard(page, role).getByText("15 lakh")).toBeVisible();
 
     // 2. Create Ann's private link from her panel.
-    await page.goto(`/candidates?role=${role}&c=${encodeURIComponent(`${role}:ann`)}`);
+    await page.goto(`/hiring/candidates?role=${role}&c=${encodeURIComponent(`${role}:ann`)}`);
     const panel = page.getByRole("dialog");
     await expect(panel.getByText("No form link yet.")).toBeVisible();
     await panel.getByRole("button", { name: "Create link" }).click();
@@ -61,30 +61,30 @@ test.describe("recruiter", () => {
     await expect(after.getByRole("combobox", { name: "Status" })).toContainText("Replied"); // answering moves them on
 
     // 5. The list shows it and can filter on it. Cy's seeded answer (14) is within budget.
-    await page.goto(`/candidates?role=${role}&answered=yes&sort=expected_ctc&order=asc`);
+    await page.goto(`/hiring/candidates?role=${role}&answered=yes&sort=expected_ctc&order=asc`);
     await expect(page.getByRole("button", { name: "Cy", exact: true })).toBeVisible();
     await expect(page.getByRole("button", { name: "Ann", exact: true })).toBeVisible();
     await expect(page.getByRole("button", { name: "Bob", exact: true })).toHaveCount(0);
-    await page.goto(`/candidates?role=${role}&budget=stretch`);
+    await page.goto(`/hiring/candidates?role=${role}&budget=stretch`);
     await expect(page.getByRole("button", { name: "Ann", exact: true })).toBeVisible();
     await expect(page.getByRole("button", { name: "Cy", exact: true })).toHaveCount(0);
-    await page.goto(`/candidates?role=${role}&budget=within`);
+    await page.goto(`/hiring/candidates?role=${role}&budget=within`);
     await expect(page.getByRole("button", { name: "Cy", exact: true })).toBeVisible();
 
     // 6. Raising the budget changes every verdict at once.
-    await page.goto("/roles");
+    await page.goto("/hiring/roles");
     await roleCard(page, role).getByRole("button", { name: "Edit budget" }).click();
     await page.getByLabel("The most you can pay").fill("20");
     await page.getByLabel("Stretch limit (optional)").fill("");
     await page.getByRole("button", { name: "Save budget" }).click();
     await expect(page.getByText("Budget saved")).toBeVisible();
-    await page.goto(`/candidates?role=${role}&c=${encodeURIComponent(`${role}:ann`)}`);
+    await page.goto(`/hiring/candidates?role=${role}&c=${encodeURIComponent(`${role}:ann`)}`);
     await expect(page.getByRole("dialog").getByText("Within budget")).toBeVisible();
   });
 
   test("a budget needs a sensible stretch limit and can be removed", async ({ page }, info) => {
     const role = roleFor(info.project.name);
-    await page.goto("/roles");
+    await page.goto("/hiring/roles");
     const card = roleCard(page, `${role}-trash`);
     await card.getByRole("button", { name: "Set budget" }).click();
     await page.getByLabel("The most you can pay").fill("15");
@@ -102,7 +102,7 @@ test.describe("recruiter", () => {
 
   test("a seeded answer shows with no verdict until a budget exists", async ({ page }, info) => {
     const role = roleFor(`${info.project.name}`);
-    await page.goto(`/candidates?role=${role}&c=${encodeURIComponent(`${role}:cy`)}`);
+    await page.goto(`/hiring/candidates?role=${role}&c=${encodeURIComponent(`${role}:cy`)}`);
     const panel = page.getByRole("dialog");
     await expect(panel.getByText("14 lakh a year")).toBeVisible();
     await expect(panel.getByText("30 days")).toBeVisible();
@@ -116,7 +116,7 @@ test.describe("recruiter", () => {
     const template = await made.json();
     try {
       // Choose it in Bob's panel (not as the role default: that would give everyone who is opened a link).
-      await page.goto(`/candidates?role=${role}&c=${encodeURIComponent(`${role}:bob`)}`);
+      await page.goto(`/hiring/candidates?role=${role}&c=${encodeURIComponent(`${role}:bob`)}`);
       const panel = page.getByRole("dialog");
       await panel.getByRole("combobox", { name: "Email template" }).click();
       await page.getByRole("option", { name: `${info.project.name} formlink` }).click();
@@ -136,7 +136,7 @@ test.describe("recruiter", () => {
 
   test("only an administrator can delete a candidate, and deleting removes the person", async ({ page, browser }, info) => {
     const trash = `${roleFor(info.project.name)}-trash`;
-    const open = `/candidates?role=${trash}&c=${encodeURIComponent(`${trash}:temp`)}`;
+    const open = `/hiring/candidates?role=${trash}&c=${encodeURIComponent(`${trash}:temp`)}`;
 
     // A recruiter (not an admin) never sees the button.
     const recruiter = await (await browser.newContext()).newPage();

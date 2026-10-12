@@ -3,6 +3,13 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   // The browser tests run their own dev server beside the normal one, so they need their own build folder.
   distDir: process.env.NEXT_DIST_DIR || ".next",
+  async redirects() {
+    // Hiring moved under /hiring: keep bookmarks and old links working.
+    return ["candidates", "roles", "jobs", "templates"].flatMap((section) => [
+      { source: `/${section}`, destination: `/hiring/${section}`, permanent: false },
+      { source: `/${section}/:path*`, destination: `/hiring/${section}/:path*`, permanent: false },
+    ]);
+  },
   async headers() {
     return [
       {

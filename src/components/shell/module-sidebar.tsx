@@ -1,0 +1,69 @@
+"use client";
+
+import { LayoutGrid } from "lucide-react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+
+import { useMe } from "@/components/shell/me-context";
+import {
+  Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarGroupContent, SidebarGroupLabel,
+  SidebarHeader, SidebarMenu, SidebarMenuBadge, SidebarMenuButton, SidebarMenuItem, useSidebar,
+} from "@/components/ui/sidebar";
+import { isActive } from "@/features/jobs/progress";
+import { useJobs } from "@/features/jobs/queries";
+import { MODULES, type ModuleId } from "@/modules/registry";
+
+/** Number of sourcing runs in progress, shown on the Hiring "Sourcing runs" link. */
+function ActiveRunsBadge() {
+  const active = useJobs().data?.filter(isActive).length ?? 0;
+  return active > 0 ? <SidebarMenuBadge aria-label={`${active} active`}>{active}</SidebarMenuBadge> : null;
+}
+
+/** The left menu of one module, built from the module registry. */
+export function ModuleSidebar({ moduleId }: { moduleId: ModuleId }) {
+  const def = MODULES[moduleId]; // looked up here: icon components cannot be passed from a server component
+  const pathname = usePathname();
+  const me = useMe();
+  const { setOpenMobile } = useSidebar();
+  const close = () => setOpenMobile(false); // on phones the menu is a drawer: close it after choosing
+  return (
+    <Sidebar>
+      <SidebarHeader className="px-4 py-4">
+        <div className="text-base font-semibold leading-tight">{me.tenant_name}</div>
+        <div className="text-xs text-muted-foreground">{def.label}</div>
+      </SidebarHeader>
+      <SidebarContent>
+        <SidebarGroup>
+          <SidebarGroupLabel>{def.label}</SidebarGroupLabel>
+          <SidebarGroupContent>
+            <SidebarMenu>
+              {def.nav.map(({ href, label, icon: Icon }) => (
+                <SidebarMenuItem key={href}>
+                  <SidebarMenuButton
+                    size="lg"
+                    isActive={pathname === href || pathname.startsWith(href + "/")}
+                    render={<Link href={href} onClick={close} />}
+                  >
+                    <Icon />
+                    <span>{label}</span>
+                  </SidebarMenuButton>
+                  {def.id === "hiring" && href === "/hiring/jobs" && <ActiveRunsBadge />}
+                </SidebarMenuItem>
+              ))}
+            </SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
+      </SidebarContent>
+      <SidebarFooter className="border-t p-3">
+        <SidebarMenu>
+          <SidebarMenuItem>
+            <SidebarMenuButton size="lg" render={<Link href="/" onClick={close} />}>
+              <LayoutGrid />
+              <span>All apps</span>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+        </SidebarMenu>
+      </SidebarFooter>
+    </Sidebar>
+  );
+}

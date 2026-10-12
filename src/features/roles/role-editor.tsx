@@ -26,7 +26,7 @@ export function RoleEditor({ name, copyOf }: { name: string | null; copyOf?: str
     return (
       <div className="mx-auto max-w-md py-16 text-center">
         <p className="font-medium">This role does not exist</p>
-        <Link href="/roles" className={buttonVariants({ className: "mt-4 h-10" })}>Back to roles</Link>
+        <Link href="/hiring/roles" className={buttonVariants({ className: "mt-4 h-10" })}>Back to roles</Link>
       </div>
     );
   }
@@ -50,7 +50,7 @@ function Form({ name, initial }: { name: string | null; initial: RoleValues }) {
         const saved = await save.mutateAsync(toPayload(value));
         toast.success(name ? "Role saved" : "Role created");
         if (runAfter.current) setRunFor(saved.name);
-        else router.push("/roles");
+        else router.push("/hiring/roles");
       } catch (e) {
         setProblem((e as Error).message);
       }
@@ -105,7 +105,7 @@ function Form({ name, initial }: { name: string | null; initial: RoleValues }) {
 
   return (
     <div className="mx-auto max-w-5xl">
-      <Link href="/roles" className={buttonVariants({ variant: "ghost", className: "-ml-3 mb-2 h-9" })}><ArrowLeft /> Roles</Link>
+      <Link href="/hiring/roles" className={buttonVariants({ variant: "ghost", className: "-ml-3 mb-2 h-9" })}><ArrowLeft /> Roles</Link>
       <h1 className="text-xl font-semibold">{name ? `Edit ${name}` : "New role"}</h1>
       <p className="text-sm text-muted-foreground">Describe who you are looking for. Nothing is searched until you start a run.</p>
 
@@ -160,7 +160,7 @@ function Form({ name, initial }: { name: string | null; initial: RoleValues }) {
                 </>
               )}
             </form.Subscribe>
-            <Link href="/roles" className={buttonVariants({ variant: "ghost", className: "h-11" })}>Cancel</Link>
+            <Link href="/hiring/roles" className={buttonVariants({ variant: "ghost", className: "h-11" })}>Cancel</Link>
           </div>
         </form>
 
@@ -174,7 +174,7 @@ function Form({ name, initial }: { name: string | null; initial: RoleValues }) {
           </div>
         </aside>
       </div>
-      {runFor && <RunDialog role={runFor} hint={runTimeHint(values, 2)} onClose={() => { setRunFor(null); router.push("/roles"); }} />}
+      {runFor && <RunDialog role={runFor} hint={runTimeHint(values, 2)} onClose={() => { setRunFor(null); router.push("/hiring/roles"); }} />}
     </div>
   );
 }

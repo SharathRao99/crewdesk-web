@@ -1,16 +1,20 @@
 "use server";
 
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 
 import { serverApi } from "@/lib/api/server";
+import { clientAddress } from "@/lib/client-ip";
+import { newPassword, text } from "@/lib/schemas";
 import { apiHeaders, createSession, deleteSession, requireSession } from "@/lib/session";
+import { homeFor } from "@/modules/registry";
 
 export type FormState = { error?: string } | undefined;
 
 const LoginSchema = z.object({
-  email: z.string().trim().min(1).max(200),
-  password: z.string().min(1).max(200),
+  email: text(254).min(1),
+  password: z.string().min(1).max(256),
 });
 
 export async function login(_: FormState, formData: FormData): Promise<FormState> {
@@ -19,18 +23,23 @@ export async function login(_: FormState, formData: FormData): Promise<FormState
 
   let result;
   try {
-    result = await serverApi().POST("/auth/login", { body: parsed.data });
+    const ip = clientAddress(await headers());
+    result = await serverApi({ "X-Client-IP": ip }).POST("/auth/login", { body: parsed.data });
   } catch {
     return { error: "Sign-in is unavailable right now. Please try again." };
   }
   const { data, response } = result;
   if (!data) {
     // The same message for a wrong password, an unknown email and a locked account.
+    if (response.status === 429) return { error: "Too many attempts. Please wait a few minutes and try again." };
     return { error: response.status === 401 ? "Invalid email or password" : "Sign-in is unavailable right now. Please try again." };
   }
 
-  await createSession({ uid: data.id, tenant: data.tenant, role: data.role as "admin" | "recruiter", mustChange: data.must_change_password });
-  redirect(data.must_change_password ? "/change-password" : "/candidates");
+  await createSession({
+    uid: data.id, tenant: data.tenant, role: data.role as "admin" | "recruiter" | "employee",
+    mustChange: data.must_change_password, sv: data.session_version,
+  });
+  redirect(data.must_change_password ? "/change-password" : homeFor(data.modules ?? []));
 }
 
 export async function logout() {
@@ -40,8 +49,8 @@ export async function logout() {
 
 const PasswordSchema = z
   .object({
-    old: z.string().min(1, "Enter your current password"),
-    new: z.string().min(10, "Use at least 10 characters"),
+    old: z.string().min(1, "Enter your current password").max(256),
+    new: newPassword,
     confirm: z.string(),
   })
   .refine((v) => v.new === v.confirm, { message: "The new passwords do not match", path: ["confirm"] });
@@ -51,13 +60,15 @@ export async function changePassword(_: FormState, formData: FormData): Promise<
   const parsed = PasswordSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return { error: parsed.error.issues[0].message };
 
-  const { response } = await serverApi(apiHeaders(session)).POST("/me/password", {
+  const { data, response } = await serverApi(apiHeaders(session)).POST("/me/password", {
     body: { old: parsed.data.old, new: parsed.data.new },
   });
   if (response.status === 400) return { error: "Your current password is incorrect" };
   if (response.status === 422) return { error: "Use at least 10 characters" };
-  if (response.status !== 204) return { error: "Could not change the password. Please try again." };
+  if (!data) return { error: "Could not change the password. Please try again." };
 
-  await createSession({ ...session, mustChange: false });
-  redirect("/candidates");
+  // Changing the password ends every other session; this one carries on with the new version.
+  await createSession({ ...session, mustChange: false, sv: data.session_version });
+  const me = await serverApi({ ...apiHeaders({ ...session, sv: data.session_version }) }).GET("/me");
+  redirect(homeFor(me.data?.modules ?? []));
 }

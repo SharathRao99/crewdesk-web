@@ -41,5 +41,5 @@ export async function requireSession(options: { allowPasswordChange?: boolean } 
 
 /** Headers that tell the API who is asking. */
 export function apiHeaders(session: SessionPayload): Record<string, string> {
-  return { "X-Tenant": session.tenant, "X-User-Id": session.uid };
+  return { "X-Tenant": session.tenant, "X-User-Id": session.uid, "X-Session-Version": String(session.sv) };
 }

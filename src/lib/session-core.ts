@@ -15,8 +15,10 @@ export const SESSION_HOURS = 8;
 export type SessionPayload = {
   uid: string;
   tenant: string;
-  role: "admin" | "recruiter";
+  role: "admin" | "recruiter" | "employee";
   mustChange: boolean;
+  /** The user's session version when this cookie was issued. The API refuses a cookie whose version is old. */
+  sv: number;
 };
 
 const key = () => new TextEncoder().encode(env.SESSION_SECRET);
@@ -33,10 +35,10 @@ export async function readSession(token: string | undefined): Promise<SessionPay
   if (!token) return null;
   try {
     const { payload } = await jwtVerify(token, key(), { algorithms: ["HS256"] });
-    const { uid, tenant, role, mustChange } = payload as Partial<SessionPayload>;
+    const { uid, tenant, role, mustChange, sv } = payload as Partial<SessionPayload>;
     if (typeof uid !== "string" || typeof tenant !== "string") return null;
-    if (role !== "admin" && role !== "recruiter") return null;
-    return { uid, tenant, role, mustChange: Boolean(mustChange) };
+    if (role !== "admin" && role !== "recruiter" && role !== "employee") return null;
+    return { uid, tenant, role, mustChange: Boolean(mustChange), sv: Number.isInteger(sv) ? (sv as number) : 0 };
   } catch {
     return null; // bad signature, expired, or not a token at all
   }

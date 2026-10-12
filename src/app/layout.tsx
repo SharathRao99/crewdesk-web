@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { headers } from "next/headers";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { PwaRegister } from "@/components/pwa-register";
@@ -15,10 +16,10 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Talent Sourcer",
-  description: "Find, score and contact developers for your open roles.",
-  applicationName: "Talent Sourcer",
-  appleWebApp: { capable: true, title: "Sourcer", statusBarStyle: "default" },
+  title: { default: "Crewdesk", template: "%s · Crewdesk" },
+  description: "Hiring and people management for your company.",
+  applicationName: "Crewdesk",
+  appleWebApp: { capable: true, title: "Crewdesk", statusBarStyle: "default" },
   icons: { icon: "/icon-192.png", apple: "/apple-touch-icon.png" },
 };
 
@@ -30,7 +31,10 @@ export const viewport: Viewport = {
   ],
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  // Every page is rendered per request, which is what lets the Content-Security-Policy carry a fresh nonce
+  // (set in proxy.ts). A prerendered page could not have one, and its scripts would be blocked.
+  const nonce = (await headers()).get("x-nonce") ?? undefined; // reading headers makes the render per-request
   return (
     <html
       lang="en"
@@ -38,7 +42,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       suppressHydrationWarning
     >
       <body className="min-h-full flex flex-col">
-        <Providers>{children}</Providers>
+        <Providers nonce={nonce}>{children}</Providers>
         <PwaRegister />
       </body>
     </html>

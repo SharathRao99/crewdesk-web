@@ -18,7 +18,7 @@ export async function loginAs(page: Page, email: string) {
   await page.getByLabel("Email").fill(email);
   await page.getByLabel("Password").fill(NEW_PASSWORD);
   await page.getByRole("button", { name: "Sign in" }).click();
-  await page.waitForURL(/\/candidates/);
+  await page.waitForURL(/\/hiring\/candidates/);
 }
 
 export async function noSidewaysScroll(page: Page) {
@@ -41,7 +41,7 @@ export function seededLinks(project: string): { answered: string; expired: strin
 
 /** Finish whatever run is open for a role, as the background worker would. (No worker runs during browser tests.) */
 export function finishRun(role: string, kept = 7) {
-  const api = resolve(__dirname, "../../talent-sourcer");
+  const api = resolve(__dirname, "../../crewdesk-api");
   const code = [
     "from datetime import datetime, timezone",
     "from sourcer.tenancy.db import tenant_db",

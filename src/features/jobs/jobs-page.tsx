@@ -26,7 +26,7 @@ export function JobsPage() {
         <div className="rounded-lg border border-dashed py-14 text-center">
           <p className="font-medium">No runs yet</p>
           <p className="mt-1 text-sm text-muted-foreground">Start one from a role on the Roles page.</p>
-          <Link href="/roles" className="mt-4 inline-block text-primary underline">Go to roles</Link>
+          <Link href="/hiring/roles" className="mt-4 inline-block text-primary underline">Go to roles</Link>
         </div>
       ) : (
         <ul className="flex flex-col gap-3">
@@ -34,7 +34,7 @@ export function JobsPage() {
             <li key={job.id} className="rounded-lg border p-4">
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div className="min-w-0">
-                  <Link href={`/jobs/${job.id}`} className="font-medium text-primary hover:underline">{job.role}</Link>
+                  <Link href={`/hiring/jobs/${job.id}`} className="font-medium text-primary hover:underline">{job.role}</Link>
                   <p className="text-xs text-muted-foreground">Started by {job.created_by}, {formatDistanceToNow(new Date(job.created_at), { addSuffix: true })}</p>
                 </div>
                 <StatusBadge job={job} />

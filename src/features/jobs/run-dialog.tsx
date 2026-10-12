@@ -39,7 +39,7 @@ export function RunDialog({ role, onClose, hint }: { role: string; onClose: () =
       const job = await start.mutateAsync({ role, pages: Number(pages), max_candidates: cap, remove_stale: removeStale && cap === 0 });
       toast.success("Sourcing run queued. It carries on in the background.");
       onClose();
-      router.push(`/jobs/${job.id}`);
+      router.push(`/hiring/jobs/${job.id}`);
     } catch (err) {
       setProblem((err as Error).message);
     }

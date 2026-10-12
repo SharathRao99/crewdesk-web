@@ -29,7 +29,7 @@ export function TemplatesPage() {
           <h1 className="text-xl font-semibold">Email templates</h1>
           <p className="text-sm text-muted-foreground">Write a message once and use it for every candidate. Placeholders like {"{first_name}"} are filled in for each person.</p>
         </div>
-        <Link href="/templates/new" className={buttonVariants({ className: "h-10 w-fit shrink-0" })}><Plus /> New template</Link>
+        <Link href="/hiring/templates/new" className={buttonVariants({ className: "h-10 w-fit shrink-0" })}><Plus /> New template</Link>
       </div>
 
       {roles && roles.length > 0 && templates && (
@@ -61,7 +61,7 @@ export function TemplatesPage() {
         <div className="rounded-lg border border-dashed py-14 text-center">
           <p className="font-medium">No templates yet</p>
           <p className="mt-1 text-sm text-muted-foreground">Create one, then pick it when you write to a candidate.</p>
-          <Link href="/templates/new" className={buttonVariants({ className: "mt-4 h-10" })}><Plus /> New template</Link>
+          <Link href="/hiring/templates/new" className={buttonVariants({ className: "mt-4 h-10" })}><Plus /> New template</Link>
         </div>
       ) : (
         <ul className="flex flex-col gap-3">
@@ -77,7 +77,7 @@ export function TemplatesPage() {
                   </div>
                 </div>
                 <div className="flex shrink-0 gap-2">
-                  <Link href={`/templates/${t.id}`} aria-label={`Edit ${t.name}`} className={buttonVariants({ variant: "outline", size: "icon", className: "size-10" })}><Pencil /></Link>
+                  <Link href={`/hiring/templates/${t.id}`} aria-label={`Edit ${t.name}`} className={buttonVariants({ variant: "outline", size: "icon", className: "size-10" })}><Pencil /></Link>
                   <Button variant="outline" size="icon" className="size-10" aria-label={`Delete ${t.name}`} onClick={() => setToDelete(t)}><Trash2 /></Button>
                 </div>
               </div>

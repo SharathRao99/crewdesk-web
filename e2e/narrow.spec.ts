@@ -14,7 +14,7 @@ async function staysOnOneLine(page: Page, text: string | RegExp) {
 test.describe("320px wide", () => {
   test("the pagination bar fits, whatever the numbers", async ({ page }) => {
     await loginAs(page, readyEmail("narrow", "a"));
-    await page.goto(`/candidates?role=${roleFor("narrow")}-many`);
+    await page.goto(`/hiring/candidates?role=${roleFor("narrow")}-many`);
     const nav = page.getByRole("navigation", { name: "Pages" });
     await expect(nav.getByText("1-25 of 250")).toBeVisible(); // the exact text from the bug report
     await expect(nav.getByText("1 / 10")).toBeVisible();
@@ -30,7 +30,7 @@ test.describe("320px wide", () => {
     await noSidewaysScroll(page);
 
     // And it works: the last page reads "226-250 of 250" and "10 / 10".
-    await page.goto(`/candidates?role=${roleFor("narrow")}-many&page=10`);
+    await page.goto(`/hiring/candidates?role=${roleFor("narrow")}-many&page=10`);
     await expect(nav.getByText("226-250 of 250")).toBeVisible();
     await staysOnOneLine(page, "226-250 of 250");
     await staysOnOneLine(page, "10 / 10");
@@ -52,15 +52,15 @@ test.describe("320px wide", () => {
 
     await loginAs(page, readyEmail(info.project.name, "a"));
     const signedIn: [string, string][] = [
-      [`/candidates?role=${role}`, "Candidates"],
-      [`/candidates?role=${role}&c=${encodeURIComponent(`${role}:ann`)}`, "Why this score"],
-      [`/candidates?role=${role}-pref`, "People in Bengaluru or Bangalore are listed first"],
-      ["/templates", "Email templates"],
-      ["/templates/new", "New template"],
-      ["/roles", "Roles and budget"],
-      ["/roles/new", "New role"],
-      [`/roles/${role}`, "Edit"],
-      ["/jobs", "Sourcing runs"],
+      [`/hiring/candidates?role=${role}`, "Candidates"],
+      [`/hiring/candidates?role=${role}&c=${encodeURIComponent(`${role}:ann`)}`, "Why this score"],
+      [`/hiring/candidates?role=${role}-pref`, "People in Bengaluru or Bangalore are listed first"],
+      ["/hiring/templates", "Email templates"],
+      ["/hiring/templates/new", "New template"],
+      ["/hiring/roles", "Roles and budget"],
+      ["/hiring/roles/new", "New role"],
+      [`/hiring/roles/${role}`, "Edit"],
+      ["/hiring/jobs", "Sourcing runs"],
     ];
     for (const [path, expected] of signedIn) {
       await page.goto(path);
@@ -69,7 +69,7 @@ test.describe("320px wide", () => {
     }
 
     // A run's own page, reached by clicking, with its long activity log.
-    await page.goto("/jobs");
+    await page.goto("/hiring/jobs");
     await page.getByRole("listitem").filter({ hasText: role }).filter({ hasText: "Finished" }).getByRole("link", { name: role }).click();
     await expect(page.getByText("Activity")).toBeVisible();
     await noSidewaysScroll(page);
@@ -77,7 +77,7 @@ test.describe("320px wide", () => {
 
   test("the page headers stack, so a long description is not squeezed beside a button", async ({ page }) => {
     await loginAs(page, readyEmail("narrow", "a"));
-    for (const [path, heading, action] of [["/roles", "Roles and budget", "New role"], ["/templates", "Email templates", "New template"]]) {
+    for (const [path, heading, action] of [["/hiring/roles", "Roles and budget", "New role"], ["/hiring/templates", "Email templates", "New template"]]) {
       await page.goto(path);
       const title = (await page.getByRole("heading", { name: heading }).boundingBox())!;
       const button = (await page.getByRole("link", { name: action }).boundingBox())!;
@@ -88,7 +88,7 @@ test.describe("320px wide", () => {
 
   test("a tapped control is never smaller than 40px", async ({ page }) => {
     await loginAs(page, readyEmail("narrow", "a"));
-    await page.goto(`/candidates?role=${roleFor("narrow")}`);
+    await page.goto(`/hiring/candidates?role=${roleFor("narrow")}`);
     await page.getByRole("button", { name: "Ann", exact: true }).waitFor();
     for (const control of [page.getByRole("button", { name: "Filters" }), page.getByRole("combobox", { name: /Status for Ann/ })]) {
       expect((await control.boundingBox())!.height).toBeGreaterThanOrEqual(40);

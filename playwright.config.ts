@@ -11,7 +11,7 @@ const viewports = {
 
 // The tests run against their own API and their own databases (names start with e2e_), on their
 // own ports, so they never touch your real data or any other app already running.
-const api = path.resolve(__dirname, "../talent-sourcer");
+const api = path.resolve(__dirname, "../crewdesk-api");
 const API_PORT = 8101;
 const WEB_PORT = 3110;
 const serviceKey = "e2e-service-key-0123456789abcdefghijklmnop";

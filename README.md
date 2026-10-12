@@ -1,14 +1,14 @@
-# talent-sourcer-web
+# crewdesk-web
 
-Web app for [talent-sourcer](../talent-sourcer): Next.js (App Router), TypeScript, Tailwind, shadcn/ui, TanStack Query. See `talent-sourcer/docs/frontend-plan.md` for the full plan.
+Web app for [crewdesk-api](../crewdesk-api): Next.js (App Router), TypeScript, Tailwind, shadcn/ui, TanStack Query. See `../crewdesk-api/docs/frontend-plan.md` for the full plan.
 
 ## Run locally
 
-Needs the Python API running first (`sourcer api` in `talent-sourcer`, port 8001).
+Needs the Python API running first (`sourcer api` in `crewdesk-api`, port 8001).
 
 ```bash
 pnpm install
-cp .env.example .env.local     # set API_SERVICE_KEY to the same value as in talent-sourcer/.env
+cp .env.example .env.local     # set API_SERVICE_KEY to the same value as in crewdesk-api/.env
 pnpm dev                       # http://localhost:3100
 ```
 

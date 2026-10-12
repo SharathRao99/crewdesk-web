@@ -1,0 +1,18 @@
+"use client";
+
+import { createContext, useContext } from "react";
+
+import type { Me } from "@/lib/me";
+
+const MeContext = createContext<Me | null>(null);
+
+/** Hands the signed-in user (fetched once on the server) to client components such as the menus. */
+export function MeProvider({ me, children }: { me: Me; children: React.ReactNode }) {
+  return <MeContext value={me}>{children}</MeContext>;
+}
+
+export function useMe(): Me {
+  const me = useContext(MeContext);
+  if (!me) throw new Error("useMe must be used inside the signed-in layout");
+  return me;
+}

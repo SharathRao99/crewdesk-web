@@ -34,7 +34,7 @@ export function CandidateCards({
           {c.screening && <div className="mt-2 rounded-md bg-muted/50 p-2"><Expectation item={c} /></div>}
           <LinkChips c={c} className="mt-2" />
           <div className="mt-3">
-            <StatusSelect value={c.status} label={`Status for ${c.name || c.login}`} onChange={(s) => onStatus(c, s)} className="h-10" />
+            <StatusSelect value={c.status} label={`Status for ${c.name || c.login}`} onChange={(s) => onStatus(c, s)} className="data-[size=sm]:h-10" />
           </div>
         </li>
       ))}

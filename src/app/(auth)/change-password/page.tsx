@@ -1,7 +1,7 @@
 import { ChangePasswordForm } from "@/features/auth/change-password-form";
 import { requireSession } from "@/lib/session";
 
-export const metadata = { title: "Change password · Talent Sourcer" };
+export const metadata = { title: "Change password" };
 
 export default async function ChangePasswordPage() {
   const session = await requireSession({ allowPasswordChange: true });

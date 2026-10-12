@@ -18,7 +18,7 @@ export function JobDetailPage({ id }: { id: string }) {
     return (
       <div className="mx-auto max-w-md py-16 text-center">
         <p className="font-medium">{error.message}</p>
-        <Link href="/jobs" className={buttonVariants({ className: "mt-4 h-10" })}>Back to runs</Link>
+        <Link href="/hiring/jobs" className={buttonVariants({ className: "mt-4 h-10" })}>Back to runs</Link>
       </div>
     );
   }
@@ -27,7 +27,7 @@ export function JobDetailPage({ id }: { id: string }) {
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-5">
       <div>
-        <Link href="/jobs" className={buttonVariants({ variant: "ghost", className: "-ml-3 mb-2 h-9" })}><ArrowLeft /> Runs</Link>
+        <Link href="/hiring/jobs" className={buttonVariants({ variant: "ghost", className: "-ml-3 mb-2 h-9" })}><ArrowLeft /> Runs</Link>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h1 className="text-xl font-semibold">{job.role}</h1>
           <StatusBadge job={job} />
@@ -66,7 +66,7 @@ export function JobDetailPage({ id }: { id: string }) {
       {job.removed > 0 && <p className="text-sm text-muted-foreground">{job.removed} people who no longer match were removed.</p>}
 
       {job.kept > 0 && (
-        <Link href={`/candidates?role=${encodeURIComponent(job.role)}&sort=score`} className={buttonVariants({ variant: "outline", className: "h-10 w-fit" })}>See the {job.kept} people found</Link>
+        <Link href={`/hiring/candidates?role=${encodeURIComponent(job.role)}&sort=score`} className={buttonVariants({ variant: "outline", className: "h-10 w-fit" })}>See the {job.kept} people found</Link>
       )}
 
       <section aria-label="Activity">

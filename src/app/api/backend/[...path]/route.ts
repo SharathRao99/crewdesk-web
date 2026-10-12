@@ -1,5 +1,6 @@
 import { cookies } from "next/headers";
 
+import { clientAddress } from "@/lib/client-ip";
 import { env } from "@/lib/env";
 import { apiHeaders, getSession } from "@/lib/session";
 import { SESSION_COOKIE } from "@/lib/session-core";
@@ -20,17 +21,19 @@ const SCREENING_PATH = /^public\/screening\/[A-Za-z0-9._-]{10,200}$/;
 const SCREENING_METHODS = new Set(["GET", "POST"]);
 const WRITE_METHODS = new Set(["POST", "PUT", "PATCH", "DELETE"]);
 const PASS_THROUGH = ["content-type", "content-disposition"];
+const MAX_BODY_BYTES = 1_000_000; // forms and role definitions are small; refuse anything bigger before reading it
 
 type Ctx = { params: Promise<{ path: string[] }> };
 
 const json = (status: number, detail: string) => Response.json({ detail }, { status });
 
-/** The visitor's address, for rate limiting. Behind a real proxy this header is set by the platform;
- *  without one it is missing and everyone shares a single bucket, which fails safe. */
-function clientAddress(request: Request): string {
-  const forwarded = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
-  return (forwarded || request.headers.get("x-real-ip") || "unknown").slice(0, 64);
+/** The body as text, stopping at the limit even when Content-Length was missing or false. */
+async function readBody(request: Request): Promise<string> {
+  const text = await request.text();
+  if (new TextEncoder().encode(text).length > MAX_BODY_BYTES) throw new TooLarge();
+  return text;
 }
+class TooLarge extends Error {}
 
 async function handle(request: Request, { params }: Ctx): Promise<Response> {
   const { path } = await params;
@@ -55,6 +58,11 @@ async function handle(request: Request, { params }: Ctx): Promise<Response> {
     return json(403, "Cross-site request refused");
   }
 
+  if (write) {
+    const declared = Number(request.headers.get("content-length") ?? 0);
+    if (declared > MAX_BODY_BYTES) return json(413, "Request too large");
+  }
+
   const incoming = request.headers.get("content-type");
   try {
     const upstream = await fetch(`${env.API_URL}/${target}${new URL(request.url).search}`, {
@@ -62,10 +70,10 @@ async function handle(request: Request, { params }: Ctx): Promise<Response> {
       headers: {
         "X-Service-Key": env.API_SERVICE_KEY,
         ...(session ? apiHeaders(session) : {}),
-        ...(screening ? { "X-Client-IP": clientAddress(request) } : {}),
+        ...(screening ? { "X-Client-IP": clientAddress(request.headers) } : {}),
         ...(write && incoming ? { "Content-Type": incoming } : {}),
       },
-      body: write ? await request.text() : undefined,
+      body: write ? await readBody(request) : undefined,
       signal: AbortSignal.timeout(60_000),
       cache: "no-store",
     });
@@ -83,7 +91,8 @@ async function handle(request: Request, { params }: Ctx): Promise<Response> {
     }
     if (!headers.has("content-type")) headers.set("content-type", "application/json");
     return new Response(upstream.body, { status: upstream.status, headers });
-  } catch {
+  } catch (error) {
+    if (error instanceof TooLarge) return json(413, "Request too large");
     return json(502, "API unreachable");
   }
 }
