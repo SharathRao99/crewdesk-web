@@ -6,6 +6,14 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       {
+        // The service worker must never be served from a cache, or updates would not reach users.
+        source: "/sw.js",
+        headers: [
+          { key: "Content-Type", value: "application/javascript; charset=utf-8" },
+          { key: "Cache-Control", value: "no-cache, no-store, must-revalidate" },
+        ],
+      },
+      {
         // The candidate form: the link is the credential, so keep it out of referrers, caches and search engines.
         source: "/s/:path*",
         headers: [

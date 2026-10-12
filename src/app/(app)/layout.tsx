@@ -1,6 +1,8 @@
 import { redirect } from "next/navigation";
 
 import { AppSidebar } from "@/components/app-sidebar";
+import { InstallButton } from "@/components/install-button";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { JobsWatcher } from "@/features/jobs/jobs-watcher";
 import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { serverApi } from "@/lib/api/server";
@@ -20,7 +22,11 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       <SidebarInset className="min-w-0">
         <header className="flex h-14 shrink-0 items-center gap-2 border-b px-4">
           <SidebarTrigger className="size-10" />
-          <span className="text-sm font-medium">{me.tenant_name}</span>
+          <span className="min-w-0 truncate text-sm font-medium">{me.tenant_name}</span>
+          <div className="ml-auto flex shrink-0 items-center gap-2">
+            <InstallButton />
+            <ThemeToggle />
+          </div>
         </header>
         <div className="flex-1 p-4 md:p-6">{children}</div>
       </SidebarInset>
