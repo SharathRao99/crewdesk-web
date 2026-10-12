@@ -5,6 +5,7 @@ import { cache } from "react";
 import { z } from "zod";
 
 import { serverApi } from "@/lib/api/server";
+import { avatarSrc } from "@/lib/avatar-render";
 import { apiHeaders, requireSession } from "@/lib/session";
 import { MODULE_IDS } from "@/modules/registry";
 
@@ -18,8 +19,10 @@ const MeSchema = z.object({
   // An id this build does not know (a newer API) is dropped instead of breaking the page.
   modules: z.array(z.string()).transform((ids) => ids.filter((id) => (MODULE_IDS as readonly string[]).includes(id))),
   session_version: z.number().int(),
+  avatar: z.object({ style: z.string(), seed: z.string() }),
 });
-export type Me = z.infer<typeof MeSchema>;
+// avatar_src: the picture itself, drawn here on the server so the browser never downloads the drawing code.
+export type Me = z.infer<typeof MeSchema> & { avatar_src: string };
 
 /**
  * Who is signed in, as the API sees them. Cached for the request, so the layouts and pages that ask
@@ -32,5 +35,5 @@ export const getMe = cache(async (): Promise<Me> => {
   if (response.status === 401 || response.status === 403) redirect("/signout");
   const parsed = MeSchema.safeParse(data);
   if (!parsed.success) throw new Error("The API is unavailable");
-  return parsed.data;
+  return { ...parsed.data, avatar_src: await avatarSrc(parsed.data.avatar.style, parsed.data.avatar.seed) };
 });

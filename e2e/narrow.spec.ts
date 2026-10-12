@@ -94,4 +94,21 @@ test.describe("320px wide", () => {
       expect((await control.boundingBox())!.height).toBeGreaterThanOrEqual(40);
     }
   });
+
+  test("the avatar picker fits and its controls are big enough to tap", async ({ page }) => {
+    await loginAs(page, readyEmail("narrow", "a"));
+    await page.getByRole("button", { name: "Account menu" }).click();
+    await page.getByRole("menuitem", { name: "Change avatar" }).click();
+    const dialog = page.getByRole("dialog", { name: "Choose your avatar" });
+    await expect(dialog).toBeVisible();
+    await noSidewaysScroll(page);
+    const box = (await dialog.boundingBox())!;
+    expect(box.x).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width).toBeLessThanOrEqual(320);
+    for (const target of [dialog.getByRole("radio", { name: "Sketch" }), dialog.getByRole("radio", { name: "Face 1" }), dialog.getByRole("button", { name: "Shuffle" }), dialog.getByRole("button", { name: "Save" })]) {
+      const b = (await target.boundingBox())!;
+      expect(b.height).toBeGreaterThanOrEqual(40);
+      expect(b.width).toBeGreaterThanOrEqual(40);
+    }
+  });
 });

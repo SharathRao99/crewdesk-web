@@ -72,6 +72,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/me/avatar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Set Avatar */
+        put: operations["set_avatar_me_avatar_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/public/screening/{token}": {
         parameters: {
             query?: never;
@@ -477,6 +494,20 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AvatarIn */
+        AvatarIn: {
+            /** Style */
+            style: string;
+            /** Seed */
+            seed: string;
+        };
+        /** AvatarOut */
+        AvatarOut: {
+            /** Style */
+            style: string;
+            /** Seed */
+            seed: string;
+        };
         /** BudgetIn */
         BudgetIn: {
             /** Min */
@@ -1222,6 +1253,13 @@ export interface components {
              * @default 0
              */
             session_version: number;
+            /**
+             * @default {
+             *       "style": "thumbs",
+             *       "seed": ""
+             *     }
+             */
+            avatar: components["schemas"]["AvatarOut"];
         };
         /** ValidationError */
         ValidationError: {
@@ -1361,6 +1399,44 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SessionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_avatar_me_avatar_put: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-tenant"?: string | null;
+                "x-user-id"?: string | null;
+                "x-session-version"?: string | null;
+                "x-service-key"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AvatarIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AvatarOut"];
                 };
             };
             /** @description Validation Error */
