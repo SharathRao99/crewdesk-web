@@ -44,6 +44,13 @@ describe("converting", () => {
     expect(toPayload(good).budget).toBeNull();
   });
 
+  it("carries the preferred places both ways", () => {
+    const payload = toPayload({ ...good, preferred_locations: ["Bengaluru", "Bangalore"] });
+    expect(payload.preferred_locations).toEqual(["Bengaluru", "Bangalore"]);
+    expect(fromDefinition({ ...payload, candidates: 0 } as never).preferred_locations).toEqual(["Bengaluru", "Bangalore"]);
+    expect(problems({ preferred_locations: Array.from({ length: 11 }, (_, i) => `p${i}`) })).toEqual(["preferred_locations: Ten places at most"]);
+  });
+
   it("round-trips a saved role", () => {
     const saved = { ...toPayload({ ...good, share_percent: "35", budget_max: "20" }), candidates: 0 } as never;
     const back = fromDefinition(saved);
@@ -61,6 +68,12 @@ describe("plain-language summary", () => {
     expect(text).toContain("2 or more of their repos mention laravel");
     expect(text).toContain("about 2 to 6 years");
     expect(text).toContain("up to 15 lakh a year, stretch to 18");
+  });
+
+  it("says which places are listed first, and that nobody is left out", () => {
+    const text = describeRole({ ...good, preferred_locations: ["Bengaluru", "Bangalore"] }).join(" ");
+    expect(text).toContain("People in Bengaluru or Bangalore are listed first. Nobody is left out");
+    expect(describeRole(good).join(" ")).not.toContain("listed first");
   });
 
   it("copes with an empty form", () => {

@@ -1,0 +1,97 @@
+import { expect, test, type Page } from "@playwright/test";
+
+import { loginAs, noSidewaysScroll, readyEmail, roleFor, seededLinks } from "./helpers";
+
+// The smallest phones still in use are 320px wide. These run only at that width (see playwright.config.ts).
+
+/** Text that must stay on one line: a number that wraps ("1 / 10" over three lines) looks broken. */
+async function staysOnOneLine(page: Page, text: string | RegExp) {
+  const box = await page.getByText(text).first().boundingBox();
+  expect(box, `${text} is on the page`).not.toBeNull();
+  expect(box!.height, `${text} wrapped onto several lines`).toBeLessThan(30);
+}
+
+test.describe("320px wide", () => {
+  test("the pagination bar fits, whatever the numbers", async ({ page }) => {
+    await loginAs(page, readyEmail("narrow", "a"));
+    await page.goto(`/candidates?role=${roleFor("narrow")}-many`);
+    const nav = page.getByRole("navigation", { name: "Pages" });
+    await expect(nav.getByText("1-25 of 250")).toBeVisible(); // the exact text from the bug report
+    await expect(nav.getByText("1 / 10")).toBeVisible();
+
+    await staysOnOneLine(page, "1-25 of 250");
+    await staysOnOneLine(page, "1 / 10");
+    for (const label of ["Previous page", "Next page"]) {
+      const box = (await nav.getByRole("button", { name: label }).boundingBox())!;
+      expect(box.x, `${label} starts on screen`).toBeGreaterThanOrEqual(0);
+      expect(box.x + box.width, `${label} ends on screen`).toBeLessThanOrEqual(320);
+      expect(box.height).toBeGreaterThanOrEqual(40); // still easy to tap
+    }
+    await noSidewaysScroll(page);
+
+    // And it works: the last page reads "226-250 of 250" and "10 / 10".
+    await page.goto(`/candidates?role=${roleFor("narrow")}-many&page=10`);
+    await expect(nav.getByText("226-250 of 250")).toBeVisible();
+    await staysOnOneLine(page, "226-250 of 250");
+    await staysOnOneLine(page, "10 / 10");
+    await expect(nav.getByRole("button", { name: "Next page" })).toBeDisabled();
+    await nav.getByRole("button", { name: "Previous page" }).click();
+    await expect(nav.getByText("201-225 of 250")).toBeVisible();
+  });
+
+  test("every main screen fits without sideways scrolling", async ({ page }, info) => {
+    test.slow();
+    const links = seededLinks(info.project.name);
+    const role = roleFor(info.project.name);
+
+    for (const path of ["/login", `/s/${links.expired}`, `/s/${links.answered}`]) {
+      await page.goto(path);
+      await page.waitForLoadState("networkidle");
+      await noSidewaysScroll(page);
+    }
+
+    await loginAs(page, readyEmail(info.project.name, "a"));
+    const signedIn: [string, string][] = [
+      [`/candidates?role=${role}`, "Candidates"],
+      [`/candidates?role=${role}&c=${encodeURIComponent(`${role}:ann`)}`, "Why this score"],
+      [`/candidates?role=${role}-pref`, "People in Bengaluru or Bangalore are listed first"],
+      ["/templates", "Email templates"],
+      ["/templates/new", "New template"],
+      ["/roles", "Roles and budget"],
+      ["/roles/new", "New role"],
+      [`/roles/${role}`, "Edit"],
+      ["/jobs", "Sourcing runs"],
+    ];
+    for (const [path, expected] of signedIn) {
+      await page.goto(path);
+      await expect(page.getByText(expected).first()).toBeVisible();
+      await noSidewaysScroll(page);
+    }
+
+    // A run's own page, reached by clicking, with its long activity log.
+    await page.goto("/jobs");
+    await page.getByRole("listitem").filter({ hasText: role }).filter({ hasText: "Finished" }).getByRole("link", { name: role }).click();
+    await expect(page.getByText("Activity")).toBeVisible();
+    await noSidewaysScroll(page);
+  });
+
+  test("the page headers stack, so a long description is not squeezed beside a button", async ({ page }) => {
+    await loginAs(page, readyEmail("narrow", "a"));
+    for (const [path, heading, action] of [["/roles", "Roles and budget", "New role"], ["/templates", "Email templates", "New template"]]) {
+      await page.goto(path);
+      const title = (await page.getByRole("heading", { name: heading }).boundingBox())!;
+      const button = (await page.getByRole("link", { name: action }).boundingBox())!;
+      expect(button.y, `${action} sits below the title`).toBeGreaterThan(title.y + title.height - 1);
+      expect(title.width, "the heading has room to breathe").toBeGreaterThan(200);
+    }
+  });
+
+  test("a tapped control is never smaller than 40px", async ({ page }) => {
+    await loginAs(page, readyEmail("narrow", "a"));
+    await page.goto(`/candidates?role=${roleFor("narrow")}`);
+    await page.getByRole("button", { name: "Ann", exact: true }).waitFor();
+    for (const control of [page.getByRole("button", { name: "Filters" }), page.getByRole("combobox", { name: /Status for Ann/ })]) {
+      expect((await control.boundingBox())!.height).toBeGreaterThanOrEqual(40);
+    }
+  });
+});

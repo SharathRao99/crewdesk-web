@@ -27,6 +27,10 @@ export function CandidatesPage() {
   const list = useCandidateList(params);
   const facets = useFacets(role);
   const rows = list.data?.items;
+  // Only the default view (best score first) lists preferred places first; any other sort is exactly what was chosen.
+  const preferred = roles.data?.find((r) => r.name === role)?.preferred_locations ?? [];
+  const showsPreferredFirst = preferred.length > 0 && f.sort === "score" && f.order === "desc";
+  const preferredPlaces = preferred.length <= 1 ? preferred.join("") : `${preferred.slice(0, -1).join(", ")} or ${preferred[preferred.length - 1]}`;
   const open = decodeCandidate(f.c);
 
   const onOpen = useCallback((c: CandidateListItem) => setF({ c: encodeCandidate(c.role, c.login) }), [setF]);
@@ -80,6 +84,9 @@ export function CandidatesPage() {
       <div>
         <h1 className="text-xl font-semibold">Candidates</h1>
         <p className="text-sm text-muted-foreground">Public GitHub profiles scored against your role. Experience is an estimate.</p>
+        {showsPreferredFirst && (
+          <p className="mt-1 text-sm">People in {preferredPlaces} are listed first, then everyone else, each group by score.</p>
+        )}
       </div>
 
       {roles.data && role && (

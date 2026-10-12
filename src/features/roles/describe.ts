@@ -13,6 +13,8 @@ export function describeRole(v: RoleValues): string[] {
     `Looks for public GitHub developers in ${places}${v.exclude_locations.length ? `, but not ${list(v.exclude_locations, "or")}` : ""}.`,
   );
 
+  if (v.preferred_locations.length) lines.push(`People in ${list(v.preferred_locations)} are listed first. Nobody is left out for being elsewhere.`);
+
   const share = Number(v.share_percent);
   const skill = [`${langs} makes up at least ${Number.isFinite(share) ? share : 0}% of their own repos`];
   const kw = Number(v.min_keyword_repos);

@@ -9,6 +9,11 @@ import { cn } from "@/lib/utils";
 
 import { STATUS_OPTIONS } from "./constants";
 
+/** Marks people in the role's preferred places, who are listed first. */
+export function PreferredBadge() {
+  return <Badge variant="secondary" className="w-fit">Preferred place</Badge>;
+}
+
 const VERDICTS: Record<string, { label: string; tone: string }> = {
   within: { label: "Within budget", tone: "bg-emerald-600 text-white" },
   stretch: { label: "Stretch", tone: "bg-amber-500 text-black" },

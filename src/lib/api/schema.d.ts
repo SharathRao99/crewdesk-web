@@ -537,6 +537,11 @@ export interface components {
              * @default false
              */
             hireable: boolean;
+            /**
+             * Preferred
+             * @default false
+             */
+            preferred: boolean;
             screening?: components["schemas"]["ScreeningSummary"] | null;
             /** Budget Verdict */
             budget_verdict?: string | null;
@@ -627,6 +632,11 @@ export interface components {
              * @default false
              */
             hireable: boolean;
+            /**
+             * Preferred
+             * @default false
+             */
+            preferred: boolean;
             screening?: components["schemas"]["ScreeningSummary"] | null;
             /** Budget Verdict */
             budget_verdict?: string | null;
@@ -956,6 +966,11 @@ export interface components {
              */
             exclude_locations: string[];
             /**
+             * Preferred Locations
+             * @default []
+             */
+            preferred_locations: string[];
+            /**
              * Min Years
              * @default 0
              */
@@ -1014,6 +1029,11 @@ export interface components {
              * @default []
              */
             exclude_locations: string[];
+            /**
+             * Preferred Locations
+             * @default []
+             */
+            preferred_locations: string[];
             /**
              * Min Years
              * @default 0
@@ -1082,6 +1102,11 @@ export interface components {
              */
             candidates: number;
             budget?: components["schemas"]["BudgetOut"] | null;
+            /**
+             * Preferred Locations
+             * @default []
+             */
+            preferred_locations: string[];
         };
         /** Rule */
         Rule: {

@@ -76,7 +76,7 @@ function Form({ name, initial }: { name: string | null; initial: RoleValues }) {
     </form.Field>
   );
 
-  const tags = (field: "languages" | "keywords" | "locations" | "exclude_locations" | "manifest_contains", label: string, hint: string, placeholder: string, max: number) => (
+  const tags = (field: "languages" | "keywords" | "locations" | "exclude_locations" | "preferred_locations" | "manifest_contains", label: string, hint: string, placeholder: string, max: number) => (
     <form.Field name={field}>
       {(f) => box(label, hint, field,
         <TagInput id={field} value={f.state.value} onChange={f.handleChange} onBlur={f.handleBlur} placeholder={placeholder} max={max} describedBy={`${field}-hint`} invalid={f.state.meta.isTouched && f.state.meta.errors.length > 0} />,
@@ -123,6 +123,7 @@ function Form({ name, initial }: { name: string | null; initial: RoleValues }) {
 
           {section("Where", "People whose GitHub profile location mentions one of these places.", <>
             {tags("locations", "Places to look in", "Cities, regions or countries, such as Pune, Bengaluru or India.", "e.g. Pune", 30)}
+            {tags("preferred_locations", "Show these places first (optional)", "People here are listed above everyone else, best score first. It never leaves anyone out.", "e.g. Bengaluru", 10)}
             {tags("exclude_locations", "Places to leave out (optional)", "City names repeat across countries, so name the ones to skip, like Pakistan.", "e.g. Pakistan", 30)}
           </>)}
 

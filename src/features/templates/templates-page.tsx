@@ -24,12 +24,12 @@ export function TemplatesPage() {
 
   return (
     <div className="mx-auto flex max-w-4xl flex-col gap-6">
-      <div className="flex items-start justify-between gap-3">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div>
           <h1 className="text-xl font-semibold">Email templates</h1>
           <p className="text-sm text-muted-foreground">Write a message once and use it for every candidate. Placeholders like {"{first_name}"} are filled in for each person.</p>
         </div>
-        <Link href="/templates/new" className={buttonVariants({ className: "h-10 shrink-0" })}><Plus /> New</Link>
+        <Link href="/templates/new" className={buttonVariants({ className: "h-10 w-fit shrink-0" })}><Plus /> New template</Link>
       </div>
 
       {roles && roles.length > 0 && templates && (

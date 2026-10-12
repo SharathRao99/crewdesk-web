@@ -15,6 +15,7 @@ export const roleSchema = z
     keywords: z.array(z.string()).max(15, "Fifteen keywords at most"),
     locations: z.array(z.string()).min(1, "Add at least one place").max(30, "Thirty places at most"),
     exclude_locations: z.array(z.string()).max(30, "Thirty places at most"),
+    preferred_locations: z.array(z.string()).max(10, "Ten places at most"),
     min_years: whole("Minimum", 0, 50),
     max_years: whole("Maximum", 0, 50),
     min_public_repos: whole("Public repos", 0, 100),
@@ -44,7 +45,7 @@ export const roleSchema = z
 export type RoleValues = z.infer<typeof roleSchema>;
 
 export const EMPTY_ROLE: RoleValues = {
-  name: "", role_title: "", languages: [], keywords: [], locations: [], exclude_locations: [],
+  name: "", role_title: "", languages: [], keywords: [], locations: [], exclude_locations: [], preferred_locations: [],
   min_years: "2", max_years: "6", min_public_repos: "3", active_within_months: "12", share_percent: "30", min_keyword_repos: "1",
   manifest_file: "", manifest_contains: [], budget_min: "", budget_max: "", budget_stretch: "",
 };
@@ -54,7 +55,7 @@ export function toPayload(v: RoleValues): RoleDefinition {
   const n = (s: string) => (s.trim() === "" ? null : Number(s));
   return {
     name: v.name.trim(), role_title: v.role_title.trim() || null, languages: v.languages, keywords: v.keywords, locations: v.locations,
-    exclude_locations: v.exclude_locations, min_years: Number(v.min_years), max_years: Number(v.max_years),
+    exclude_locations: v.exclude_locations, preferred_locations: v.preferred_locations, min_years: Number(v.min_years), max_years: Number(v.max_years),
     min_public_repos: Number(v.min_public_repos), active_within_months: Number(v.active_within_months),
     min_language_share: Number(v.share_percent) / 100, min_keyword_repos: Number(v.min_keyword_repos),
     manifest_file: v.manifest_file.trim() || null, manifest_contains: v.manifest_contains,
@@ -67,7 +68,7 @@ export function fromDefinition(r: RoleDefinitionOut): RoleValues {
   const t = (x: number | null | undefined) => (x == null ? "" : String(x));
   return {
     name: r.name, role_title: r.role_title ?? "", languages: r.languages, keywords: r.keywords, locations: r.locations ?? [],
-    exclude_locations: r.exclude_locations ?? [], min_years: t(r.min_years), max_years: t(r.max_years),
+    exclude_locations: r.exclude_locations ?? [], preferred_locations: r.preferred_locations ?? [], min_years: t(r.min_years), max_years: t(r.max_years),
     min_public_repos: t(r.min_public_repos), active_within_months: t(r.active_within_months),
     share_percent: String(Math.round((r.min_language_share ?? 0) * 100)), min_keyword_repos: t(r.min_keyword_repos),
     manifest_file: r.manifest_file ?? "", manifest_contains: r.manifest_contains ?? [],

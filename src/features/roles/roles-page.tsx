@@ -35,12 +35,12 @@ export function RolesPage() {
   const [running, setRunning] = useState<string | null>(null);
   return (
     <div className="mx-auto flex max-w-4xl flex-col gap-4">
-      <div className="flex items-start justify-between gap-3">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div>
           <h1 className="text-xl font-semibold">Roles and budget</h1>
           <p className="text-sm text-muted-foreground">Describe who you are looking for, find them on GitHub, and say what you can pay. Salary answers are judged against the budget.</p>
         </div>
-        <Link href="/roles/new" className={buttonVariants({ className: "h-10 shrink-0" })}><Plus /> New role</Link>
+        <Link href="/roles/new" className={buttonVariants({ className: "h-10 w-fit shrink-0" })}><Plus /> New role</Link>
       </div>
       {isError ? (
         <div className="rounded-lg border py-10 text-center"><p className="font-medium">Could not load roles</p><Button className="mt-3 h-10" onClick={() => refetch()}>Try again</Button></div>
@@ -69,6 +69,7 @@ export function RolesPage() {
                 <Link href={`/roles/new?copy=${encodeURIComponent(r.name)}`} aria-label={`Copy ${r.name}`} className={buttonVariants({ variant: "outline", className: "h-10" })}><Copy /> Copy</Link>
                 <Button variant="outline" className="h-10" onClick={() => setEditing(r)}><Pencil /> {r.budget ? "Edit budget" : "Set budget"}</Button>
               </div>
+              {r.preferred_locations.length > 0 && <p className="mt-3 text-sm">Shown first: <strong>{r.preferred_locations.join(", ")}</strong></p>}
               <p className="mt-3 text-sm">
                 {r.budget ? (
                   <>Budget: {r.budget.min != null ? `${r.budget.min} to ` : "up to "}<strong>{r.budget.max} lakh</strong> a year{r.budget.stretch_max ? `, stretch to ${r.budget.stretch_max}` : ""}.</>
