@@ -192,3 +192,17 @@ test("another company never sees these people, even with the exact address", asy
   await expect(o.getByText("No employees yet")).toBeVisible();
   await other.close();
 });
+
+test("every People page opens from a plain address, with no error page", async ({ page }, info) => {
+  await loginToPeople(page, info.project.name);
+  const pages: [string, RegExp][] = [
+    ["/people", /Employees/], ["/people/employees", /Employees/], ["/people/employees/new", /Add employee/], ["/people/leave", /Leave/],
+    ["/people/leave/new", /Record leave/], ["/people/holidays", /Holidays/], ["/people/policy", /Company rules/],
+  ];
+  for (const [path, heading] of pages) {
+    const res = await page.goto(path);
+    expect(res!.status(), path).toBeLessThan(400);
+    await expect(page.getByRole("heading", { name: heading }).first(), path).toBeVisible();
+    await expect(page.getByText("Something went wrong"), path).toHaveCount(0);
+  }
+});

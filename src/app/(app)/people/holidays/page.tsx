@@ -1,10 +1,11 @@
 import { HydrationBoundary, dehydrate } from "@tanstack/react-query";
 import { Suspense } from "react";
 
-import { HolidaysPage, currentYear } from "@/features/people/holidays-page";
+import { HolidaysPage } from "@/features/people/holidays-page";
 import { peopleKeys } from "@/features/people/keys";
 import { peopleAdmin, prefetch } from "@/features/people/server";
 import { EmployeeListSkeleton } from "@/features/people/skeletons";
+import { currentYear } from "@/features/people/years";
 import { NotAvailable } from "@/features/people/ui-bits";
 
 export const metadata = { title: "Holidays" };

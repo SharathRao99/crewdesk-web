@@ -14,9 +14,8 @@ import type { HolidayOut } from "@/lib/api/types";
 
 import { Field, ServerError } from "./fields";
 import { holidayFormSchema } from "./leave-schema";
+import { currentYear } from "./years";
 import { useCreateHoliday, useDeleteHoliday, useHolidays, useUpdateHoliday } from "./leave-queries";
-
-export const currentYear = () => new Date().getFullYear();
 
 /** The company's holidays, by year. Leave is not counted on these days. */
 export function HolidaysPage() {
