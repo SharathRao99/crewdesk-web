@@ -1,6 +1,6 @@
 import { expect, test, type Browser, type Page } from "@playwright/test";
 
-import { addDays, createEmployee, leaveTypeId, loginToPeople, mondayThisYear, recordLeave } from "./helpers";
+import { addDays, createEmployee, leaveTypeId, loginToPeople, mondayThisYear, openMenu, recordLeave } from "./helpers";
 
 // Company "e2e-q-<project>": HR makes a fresh employee and a login link for each test, so tests never share a person.
 
@@ -31,12 +31,6 @@ async function openAsEmployee(browser: Browser, hr: Page, url: string) {
   const page = await ctx.newPage();
   await page.goto(url);
   return { ctx, page };
-}
-
-/** On a phone the menu is a drawer behind a button; elsewhere it is always showing. */
-async function openMenu(page: Page) {
-  const toggle = page.getByRole("button", { name: /toggle sidebar/i });
-  if (await toggle.isVisible()) await toggle.click();
 }
 
 async function setPassword(page: Page, password = PASSWORD) {

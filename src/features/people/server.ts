@@ -38,3 +38,11 @@ export async function peopleSelf(): Promise<{ api: ReturnType<typeof serverApi>;
   const session = await requireSession();
   return { api: serverApi(apiHeaders(session)), queryClient: getQueryClient() };
 }
+
+/** The start of the requests page: HR, or a reporting manager the company lets approve. Anyone else gets null (show the notice). */
+export async function peopleDecider(): Promise<{ api: ReturnType<typeof serverApi>; queryClient: QueryClient } | null> {
+  const me = await getMe();
+  if (!me.can_approve) return null;
+  const session = await requireSession();
+  return { api: serverApi(apiHeaders(session)), queryClient: getQueryClient() };
+}

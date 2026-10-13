@@ -43,3 +43,7 @@ export type ProbationOut = S["ProbationOut"];
 export type NoticeOut = S["NoticeOut"];
 export type LoginLinkOut = S["LoginLinkOut"];
 export type LoginOut = S["LoginOut"];
+export type RequestOut = S["RequestOut"];
+export type RequestList = S["RequestList"];
+export type RequestSummary = S["RequestSummary"];
+export type RoutingOut = S["RoutingOut"];

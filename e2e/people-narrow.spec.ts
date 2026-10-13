@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-import { createEmployee, loginToPeople, noSidewaysScroll } from "./helpers";
+import { createEmployee, employeeSession, loginToPeople, mondayOfWeek, noSidewaysScroll } from "./helpers";
 
 
 // The People screens at 320px, the smallest phones still in use (this file runs only in the "narrow" project).
@@ -84,4 +84,43 @@ test("the setup link page and the employee screens fit and are easy to tap", asy
   await emp.goto("/people/me");
   for (const name of ["Previous leave year", "Next leave year"]) expect((await emp.getByRole("button", { name }).boundingBox())!.height, name).toBeGreaterThanOrEqual(40);
   await ctx.close();
+});
+
+test("the request screens fit and are easy to tap", async ({ page, browser }) => {
+  await loginToPeople(page, "narrow", "ready", "q");
+  const boss = await fresh(page);
+  const id = unique();
+  const asha = await createEmployee(page, { name: `Asha ${id}`, work_email: `asha.${id}@example.test`, joining_date: "2024-01-15", manager_id: boss.id });
+  const a = await employeeSession(browser, page, asha.id);
+  const b = await employeeSession(browser, page, boss.id);
+
+  await a.page.goto("/people/me/requests/new");
+  await noSidewaysScroll(a.page);
+  for (const name of ["Leave type", "First day", "Last day (leave empty for one day)", "Reason (optional)"]) {
+    const box = (await (name === "Leave type" ? a.page.getByRole("combobox", { name }) : a.page.getByLabel(name)).boundingBox())!;
+    expect(box.height, name).toBeGreaterThanOrEqual(40);
+    expect(box.x + box.width, name).toBeLessThanOrEqual(320);
+  }
+  await a.page.getByRole("combobox", { name: "Leave type" }).click();
+  await a.page.getByRole("option", { name: /Planned leave/ }).click();
+  await a.page.getByLabel("First day").fill(mondayOfWeek(30));
+  await expect(a.page.getByText("1 day").first()).toBeVisible();
+  await noSidewaysScroll(a.page);
+  expect((await a.page.getByRole("button", { name: "Send request" }).boundingBox())!.height).toBeGreaterThanOrEqual(40);
+  await a.page.getByRole("button", { name: "Send request" }).click();
+  await expect(a.page.getByText("Waiting")).toBeVisible();
+  await noSidewaysScroll(a.page);
+  expect((await a.page.getByRole("button", { name: "Withdraw request" }).boundingBox())!.height).toBeGreaterThanOrEqual(40);
+
+  await b.page.goto("/people/requests");
+  await expect(b.page.getByText(asha.name)).toBeVisible();
+  await noSidewaysScroll(b.page);
+  for (const name of ["Approve", "Reject", "Waiting", "Decided"]) {
+    expect((await b.page.getByRole("button", { name, exact: true }).first().boundingBox())!.height, name).toBeGreaterThanOrEqual(40);
+  }
+  await b.page.getByRole("button", { name: "Approve", exact: true }).click();
+  const dialog = (await b.page.getByRole("dialog").boundingBox())!;
+  expect(dialog.x).toBeGreaterThanOrEqual(0);
+  expect(dialog.x + dialog.width).toBeLessThanOrEqual(320);
+  await a.ctx.close(); await b.ctx.close();
 });

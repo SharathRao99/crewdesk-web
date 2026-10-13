@@ -1,6 +1,6 @@
 // The single list of product modules. The launcher, the sidebars and the route guards all read this.
 // The API mirrors the ids in sourcer/modules.py: a module the API does not grant is refused there too.
-import { Briefcase, CalendarDays, History, Mail, PartyPopper, Radar, ScrollText, Users, UsersRound, type LucideIcon } from "lucide-react";
+import { Briefcase, CalendarDays, History, Inbox, Mail, PartyPopper, Radar, ScrollText, Send, Users, UsersRound, type LucideIcon } from "lucide-react";
 
 export const MODULE_IDS = ["hiring", "people"] as const;
 export type ModuleId = (typeof MODULE_IDS)[number];
@@ -45,12 +45,14 @@ export const MODULES: Record<ModuleId, ModuleDef> = {
     status: "ready",
     nav: [
       { href: "/people/employees", label: "Employees", icon: UsersRound },
+      { href: "/people/requests", label: "Requests", icon: Inbox },
       { href: "/people/leave", label: "Leave", icon: CalendarDays },
       { href: "/people/holidays", label: "Holidays", icon: PartyPopper },
       { href: "/people/policy", label: "Company rules", icon: ScrollText },
     ],
     selfNav: [
       { href: "/people/me", label: "My leave", icon: CalendarDays },
+      { href: "/people/me/requests", label: "My requests", icon: Send },
       { href: "/people/me/leave", label: "Leave history", icon: History },
       { href: "/people/me/holidays", label: "Holidays", icon: PartyPopper },
     ],
@@ -69,9 +71,13 @@ export function moduleOfPath(pathname: string): ModuleDef | null {
   return Object.values(MODULES).find((m) => pathname === m.basePath || pathname.startsWith(m.basePath + "/")) ?? null;
 }
 
-/** The menu to show a user inside a module: employees get their own, everyone else the full one. */
-export function navFor(module: ModuleDef, role: string): NavItem[] {
-  return role === "employee" && module.selfNav ? module.selfNav : module.nav;
+/** Where reporting managers decide their team's requests (HR has the same page in its full menu). */
+export const TEAM_REQUESTS: NavItem = { href: "/people/requests", label: "Team requests", icon: Inbox };
+
+/** The menu to show a user inside a module: employees get their own (plus the team's requests if they may decide them), everyone else the full one. */
+export function navFor(module: ModuleDef, role: string, canApprove = false): NavItem[] {
+  if (role === "employee" && module.selfNav) return canApprove && module.id === "people" ? [...module.selfNav, TEAM_REQUESTS] : module.selfNav;
+  return module.nav;
 }
 
 /** Where to send someone right after sign-in: straight into their only module, else the launcher. */

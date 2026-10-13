@@ -27,7 +27,7 @@ const toForm = (p: PolicyOut): PolicyFormValues => ({
   year_start_month: String(p.year_start_month), weekend_days: p.weekend_days, probation_months: String(p.probation_months),
   notice: { amount: String(p.notice_period.amount), unit: p.notice_period.unit as "months" | "days" },
   probation_notice: { amount: String(p.probation_notice_period.amount), unit: p.probation_notice_period.unit as "months" | "days" },
-  prorate_new_joiners: p.prorate_new_joiners,
+  prorate_new_joiners: p.prorate_new_joiners, manager_approval: p.manager_approval,
 });
 
 /** The company's own rules (leave year, working week, probation, notice) and its leave types. Everything here is this company's only. */
@@ -59,7 +59,7 @@ function RulesForm({ policy }: { policy: PolicyOut }) {
           year_start_month: Number(value.year_start_month), weekend_days: value.weekend_days, probation_months: Number(value.probation_months),
           notice_period: { amount: Number(value.notice.amount), unit: value.notice.unit },
           probation_notice_period: { amount: Number(value.probation_notice.amount), unit: value.probation_notice.unit },
-          prorate_new_joiners: value.prorate_new_joiners,
+          prorate_new_joiners: value.prorate_new_joiners, manager_approval: value.manager_approval,
         });
         toast.success("Company rules saved");
       } catch (e) {
@@ -162,6 +162,21 @@ function RulesForm({ policy }: { policy: PolicyOut }) {
           {periodFields("notice", "Notice period", "For confirmed employees.")}
           {periodFields("probation_notice", "Notice period during probation", "HR can extend it when the employee asks.")}
         </div>
+      </section>
+
+      <section className="space-y-4 rounded-xl border bg-card p-4 sm:p-5" aria-labelledby="appr-h">
+        <h2 id="appr-h" className="font-medium">Approving requests</h2>
+        <form.Field name="manager_approval">
+          {(field) => (
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <Label htmlFor="manager-approval">Managers can approve their team&apos;s requests</Label>
+                <p className="mt-1 text-xs text-muted-foreground">On: an employee&apos;s reporting manager or HR can approve a leave request, and either one is enough. Off: only HR approves, and employees are told so. Going over a balance is always HR&apos;s decision.</p>
+              </div>
+              <Switch id="manager-approval" checked={field.state.value} onCheckedChange={(v) => field.handleChange(Boolean(v))} aria-label="Managers can approve their team's requests" />
+            </div>
+          )}
+        </form.Field>
       </section>
 
       <div className="flex gap-2">

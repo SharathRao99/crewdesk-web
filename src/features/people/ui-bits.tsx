@@ -19,3 +19,13 @@ export function NotAvailable() {
     </div>
   );
 }
+
+export function NotAnApprover() {
+  return (
+    <div className="mx-auto max-w-md py-16 text-center">
+      <h1 className="text-lg font-semibold">There is nothing for you to approve</h1>
+      <p className="mt-2 text-sm text-muted-foreground">Requests are decided by HR, and by a person&apos;s reporting manager when the company allows it.</p>
+      <Link href="/people/me" className={buttonVariants({ className: "mt-4 h-10" })}>Go to my leave</Link>
+    </div>
+  );
+}

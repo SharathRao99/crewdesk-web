@@ -27,6 +27,7 @@ export const policyFormSchema = z.object({
   notice: period,
   probation_notice: period,
   prorate_new_joiners: z.boolean(),
+  manager_approval: z.boolean(),
 });
 export type PolicyFormValues = z.infer<typeof policyFormSchema>;
 
@@ -76,6 +77,24 @@ export const adjustmentFormSchema = z.object({
   days: z.string().trim().regex(/^-?\d{1,3}(\.5)?$/, "Use whole or half days, like 2 or -1.5").refine((v) => Number(v) !== 0 && Math.abs(Number(v)) <= 100, "Enter days between -100 and 100, not zero"),
   reason: requiredText(200, "Reason"),
 });
+
+// ----- requests -----
+
+export const requestFormSchema = z
+  .object({
+    type_id: objectId.or(z.literal("")).refine((v) => v !== "", "Choose a leave type"),
+    start_date: z.string().min(1, "Choose the first day").pipe(isoDate),
+    end_date: z.union([z.literal(""), isoDate]),
+    day_part: z.enum(["full", "first_half", "second_half"]),
+    reason: text(300),
+  })
+  .refine((v) => v.end_date === "" || v.end_date >= v.start_date, { path: ["end_date"], message: "The last day cannot be before the first day" })
+  .refine((v) => v.day_part === "full" || v.end_date === "" || v.end_date === v.start_date, { path: ["day_part"], message: "A half day is for a single date" });
+export type RequestFormValues = z.infer<typeof requestFormSchema>;
+
+export const rejectSchema = z.object({ note: z.string().trim().min(3, "Give a reason, in a few words: the employee will read it").max(300, "Keep it under 300 characters") });
+export const approveSchema = z.object({ note: text(300) });
+export const noticeRequestSchema = z.object({ last_working_day: z.string().min(1, "Choose the date").pipe(isoDate), reason: z.string().trim().min(3, "Say why, in a few words").max(300, "Keep it under 300 characters") });
 
 // ----- probation and notice -----
 

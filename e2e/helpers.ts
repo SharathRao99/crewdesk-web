@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
-import { expect, type Page } from "@playwright/test";
+import { expect, type Browser, type Page } from "@playwright/test";
 
 export const INITIAL = "Initial-Pass-123";
 export const NEW_PASSWORD = "A-brand-new-password-1";
@@ -67,8 +67,8 @@ export async function makeRole(page: Page, name: string) {
 
 /** The company made just for People tests in this browser project, and its accounts (see scripts/seed_e2e.py). */
 // Company "p" is read by the list tests and never changed; "q" is where tests add people and record leave (default rules,
-// never changed); "r" is where tests change the company's rules and holidays.
-export type PeopleCompany = "p" | "q" | "r";
+// never changed); "r" is where tests change the company's rules and holidays; "s" is where the manager-approval switch is flipped.
+export type PeopleCompany = "p" | "q" | "r" | "s";
 export const peopleEmail = (project: string, who: "ready" | "recruiter" | "employee" = "ready", company: PeopleCompany = "p") =>
   `${who}-${project}@e2e-${company}-${project}.test`;
 
@@ -119,4 +119,26 @@ export function mondayThisYear(week: number) {
   while (d.getUTCDay() !== 1) d.setUTCDate(d.getUTCDate() + 1);
   d.setUTCDate(d.getUTCDate() + 7 * week);
   return d.toISOString().slice(0, 10);
+}
+
+/** HR makes a login link for an employee and the employee opens it and sets a password: returns their signed-in page. */
+export async function employeeSession(browser: Browser, hr: Page, employeeId: string, password = "an-employee-password-1") {
+  const origin = new URL(hr.url()).origin;
+  const res = await hr.request.post(`/api/backend/people/employees/${employeeId}/login-link`, { headers: { Origin: origin } });
+  expect(res.status(), await res.text()).toBe(201);
+  const { token } = (await res.json()) as { token: string };
+  const ctx = await browser.newContext({ baseURL: origin });
+  const page = await ctx.newPage();
+  await page.goto(`/join/${token}`);
+  await page.getByLabel("New password", { exact: true }).fill(password);
+  await page.getByLabel("Repeat new password").fill(password);
+  await page.getByRole("button", { name: "Set password and continue" }).click();
+  await page.waitForURL(/\/people\//);
+  return { ctx, page };
+}
+
+/** On a phone (under 768px) the menu is a drawer behind a button; from tablet up it is always showing, and the button would close it. */
+export async function openMenu(page: Page) {
+  const width = page.viewportSize()?.width ?? 1280;
+  if (width < 768) await page.getByRole("button", { name: /toggle sidebar/i }).click();
 }

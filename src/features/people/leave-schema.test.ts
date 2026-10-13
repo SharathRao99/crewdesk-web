@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
-  adjustmentFormSchema, daysText, dayNum, holidayFormSchema, leaveFormSchema, leaveListQuery, leaveTypeFormSchema, noticeAdjustSchema,
+  adjustmentFormSchema, noticeRequestSchema, rejectSchema, requestFormSchema, daysText, dayNum, holidayFormSchema, leaveFormSchema, leaveListQuery, leaveTypeFormSchema, noticeAdjustSchema,
   parseLeaveListParams, policyFormSchema, probationExtendSchema,
 } from "./leave-schema";
 
@@ -34,7 +34,7 @@ describe("leave form", () => {
 });
 
 describe("company rules form", () => {
-  const ok = { year_start_month: "4", weekend_days: [5, 6], probation_months: "6", notice: { amount: "2", unit: "months" as const }, probation_notice: { amount: "7", unit: "days" as const }, prorate_new_joiners: false };
+  const ok = { year_start_month: "4", weekend_days: [5, 6], probation_months: "6", notice: { amount: "2", unit: "months" as const }, probation_notice: { amount: "7", unit: "days" as const }, prorate_new_joiners: false, manager_approval: true };
   it("accepts good values", () => expect(policyFormSchema.safeParse(ok).success).toBe(true));
   it.each([
     { year_start_month: "13" },
@@ -69,6 +69,23 @@ describe("leave types, holidays, adjustments, probation and notice", () => {
     expect(probationExtendSchema.safeParse({ new_end_date: "2027-01-01", reason: "Needs more time" }).success).toBe(true);
     expect(noticeAdjustSchema.safeParse({ last_working_day: "2026-11-01", reason: "Handover", requested_by: "boss" }).success).toBe(false);
     expect(noticeAdjustSchema.safeParse({ last_working_day: "2026-11-01", reason: "Handover", requested_by: "employee" }).success).toBe(true);
+  });
+});
+
+describe("requests", () => {
+  const ok = { type_id: "a".repeat(24), start_date: "2026-03-02", end_date: "", day_part: "full" as const, reason: "" };
+  it("checks an employee's leave request like HR's leave form", () => {
+    expect(requestFormSchema.safeParse(ok).success).toBe(true);
+    for (const bad of [{ type_id: "" }, { start_date: "" }, { start_date: "2026-02-30" }, { end_date: "2026-03-01" }, { day_part: "first_half", end_date: "2026-03-04" }, { reason: "x".repeat(301) }]) {
+      expect(requestFormSchema.safeParse({ ...ok, ...bad }).success, JSON.stringify(bad)).toBe(false);
+    }
+  });
+  it("makes a rejection explain itself, and a last-day change say why", () => {
+    expect(rejectSchema.safeParse({ note: "" }).success).toBe(false);
+    expect(rejectSchema.safeParse({ note: "ab" }).success).toBe(false);
+    expect(rejectSchema.safeParse({ note: "Release week" }).success).toBe(true);
+    expect(noticeRequestSchema.safeParse({ last_working_day: "2026-12-01", reason: "ab" }).success).toBe(false);
+    expect(noticeRequestSchema.safeParse({ last_working_day: "2026-12-01", reason: "Handover" }).success).toBe(true);
   });
 });
 

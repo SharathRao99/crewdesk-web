@@ -18,6 +18,11 @@ export const peopleKeys = {
   balances: (employeeId: string, year: number | null) => ["people", "balances", employeeId, year] as const,
   balancesOf: (employeeId: string) => ["people", "balances", employeeId] as const,
   adjustments: (employeeId: string) => ["people", "adjustments", employeeId] as const,
+  // requests: what the people who decide see, and what an employee sees of their own
+  requestsSummary: ["people", "requests", "summary"] as const,
+  requestsList: (status: string, page: number) => ["people", "requests", "list", status, page] as const,
+  myRequests: (status: string) => ["people", "me", "requests", status] as const,
+  routing: ["people", "me", "routing"] as const,
   // an employee's own view of themselves
   me: ["people", "me"] as const,
   meBalances: (year: number | null) => ["people", "me", "balances", year] as const,

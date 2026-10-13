@@ -6,16 +6,22 @@ import Link from "next/link";
 import { parseAsInteger, parseAsStringLiteral, useQueryState, useQueryStates } from "nuqs";
 import { useState } from "react";
 
+import { toast } from "sonner";
+
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { PaginationBar } from "@/features/candidates/pagination-bar";
 import type { EmployeeOut, LeaveOut } from "@/lib/api/types";
 
 import { EmployeeAvatar } from "./employee-avatar";
+import { Field, ServerError } from "./fields";
 import { Meter } from "./employee-panels";
 import { dateSpan } from "./leave-page";
-import { LEAVE_PAGE_SIZE, dayNum } from "./leave-schema";
+import { LEAVE_PAGE_SIZE, dayNum, noticeRequestSchema } from "./leave-schema";
+import { useRequestNoticeChange } from "./request-queries";
 import { useMyBalances, useMyHolidays, useMyLeave, useMyPolicy, useMyProfile } from "./self-queries";
 import { formatDate } from "./ui-bits";
 import { currentYear } from "./years";
@@ -69,6 +75,11 @@ export function MyOverviewPage() {
         </div>
       )}
 
+      <div className="flex flex-wrap gap-2">
+        <Link href="/people/me/requests/new" className={buttonVariants({ className: "h-10" })}>Request leave</Link>
+        <Link href="/people/me/requests" className={buttonVariants({ variant: "outline", className: "h-10" })}>My requests</Link>
+      </div>
+
       <section className={card} aria-labelledby="my-bal">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 id="my-bal" className="font-medium">My leave balance</h2>
@@ -110,6 +121,7 @@ export function MyOverviewPage() {
 /** Probation and notice, as information only: HR changes them. */
 function MyStatus({ employee }: { employee: EmployeeOut }) {
   const policy = useMyPolicy();
+  const [asking, setAsking] = useState(false);
   const p = employee.probation;
   const n = employee.notice;
   const period = (x: { amount: number; unit: string }) => `${x.amount} ${x.unit === "months" ? (x.amount === 1 ? "month" : "months") : x.amount === 1 ? "day" : "days"}`;
@@ -131,7 +143,11 @@ function MyStatus({ employee }: { employee: EmployeeOut }) {
           {n && <Badge variant="secondary">Serving notice</Badge>}
         </div>
         {n ? (
-          <p className="mt-2 text-sm text-muted-foreground">Your last working day is <b className="text-foreground">{formatDate(n.last_working_day)}</b>.</p>
+          <>
+            <p className="mt-2 text-sm text-muted-foreground">Your last working day is <b className="text-foreground">{formatDate(n.last_working_day)}</b>.</p>
+            <Button variant="outline" className="mt-3 h-10" onClick={() => setAsking(true)}>Ask to change it</Button>
+            {asking && <NoticeChangeDialog current={n.last_working_day} onClose={() => setAsking(false)} />}
+          </>
         ) : (
           <p className="mt-2 text-sm text-muted-foreground">
             {policy.data ? `If you resign, your notice period is ${p.status === "confirmed" ? period(policy.data.notice_period) : `${period(policy.data.probation_notice_period)} while on probation, then ${period(policy.data.notice_period)}`}.` : " "}
@@ -208,3 +224,38 @@ export function MyHolidaysPage() {
 }
 
 
+
+function NoticeChangeDialog({ current, onClose }: { current: string; onClose: () => void }) {
+  const ask = useRequestNoticeChange();
+  const [day, setDay] = useState("");
+  const [reason, setReason] = useState("");
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const parsed = noticeRequestSchema.safeParse({ last_working_day: day, reason });
+    if (!parsed.success) return setErrors(Object.fromEntries(parsed.error.issues.map((i) => [String(i.path[0]), i.message])));
+    try {
+      await ask.mutateAsync(parsed.data);
+      toast.success("Request sent");
+      onClose();
+    } catch (err) {
+      setErrors({ server: (err as Error).message });
+    }
+  };
+  return (
+    <Dialog open onOpenChange={(o) => !o && onClose()}>
+      <DialogContent className="sm:max-w-sm">
+        <DialogHeader><DialogTitle>Ask to change your last working day</DialogTitle><DialogDescription>It is now {formatDate(current)}. Your manager or HR will decide. You can follow it under My requests.</DialogDescription></DialogHeader>
+        <form onSubmit={submit} noValidate className="flex flex-col gap-4">
+          <ServerError message={errors.server ?? null} />
+          <Field id="nr-day" label="New last working day" error={errors.last_working_day}><Input id="nr-day" type="date" className="h-10" value={day} onChange={(e) => setDay(e.target.value)} /></Field>
+          <Field id="nr-reason" label="Why" error={errors.reason}><Input id="nr-reason" className="h-10" maxLength={300} placeholder="e.g. To finish a handover" value={reason} onChange={(e) => setReason(e.target.value)} /></Field>
+          <DialogFooter className="gap-2">
+            <Button type="button" variant="ghost" className="h-10" onClick={onClose}>Cancel</Button>
+            <Button type="submit" className="h-10" disabled={ask.isPending}>{ask.isPending ? "Sending…" : "Send request"}</Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}

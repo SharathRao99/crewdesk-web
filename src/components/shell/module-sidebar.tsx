@@ -10,6 +10,7 @@ import {
   SidebarHeader, SidebarMenu, SidebarMenuBadge, SidebarMenuButton, SidebarMenuItem, useSidebar,
 } from "@/components/ui/sidebar";
 import { isActive } from "@/features/jobs/progress";
+import { useRequestSummary } from "@/features/people/request-queries";
 import { useJobs } from "@/features/jobs/queries";
 import { MODULES, navFor, type ModuleId } from "@/modules/registry";
 
@@ -17,6 +18,12 @@ import { MODULES, navFor, type ModuleId } from "@/modules/registry";
 function ActiveRunsBadge() {
   const active = useJobs().data?.filter(isActive).length ?? 0;
   return active > 0 ? <SidebarMenuBadge aria-label={`${active} active`}>{active}</SidebarMenuBadge> : null;
+}
+
+/** Number of requests waiting for a decision, shown on the requests link for the people who decide them. */
+function PendingRequestsBadge() {
+  const pending = useRequestSummary().data?.pending ?? 0;
+  return pending > 0 ? <SidebarMenuBadge aria-label={`${pending} waiting`}>{pending}</SidebarMenuBadge> : null;
 }
 
 /** The left menu of one module, built from the module registry. */
@@ -37,7 +44,7 @@ export function ModuleSidebar({ moduleId }: { moduleId: ModuleId }) {
           <SidebarGroupLabel>{def.label}</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
-              {navFor(def, me.role).map(({ href, label, icon: Icon }) => (
+              {navFor(def, me.role, me.can_approve).map(({ href, label, icon: Icon }) => (
                 <SidebarMenuItem key={href}>
                   <SidebarMenuButton
                     size="lg"
@@ -48,6 +55,7 @@ export function ModuleSidebar({ moduleId }: { moduleId: ModuleId }) {
                     <span>{label}</span>
                   </SidebarMenuButton>
                   {def.id === "hiring" && href === "/hiring/jobs" && <ActiveRunsBadge />}
+                  {def.id === "people" && href === "/people/requests" && <PendingRequestsBadge />}
                 </SidebarMenuItem>
               ))}
             </SidebarMenu>
