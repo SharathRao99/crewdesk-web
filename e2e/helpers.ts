@@ -66,11 +66,13 @@ export async function makeRole(page: Page, name: string) {
 }
 
 /** The company made just for People tests in this browser project, and its accounts (see scripts/seed_e2e.py). */
-// Company "p" is read by the list tests and never changed; company "q" is where tests add and edit people.
-export const peopleEmail = (project: string, who: "ready" | "recruiter" | "employee" = "ready", company: "p" | "q" = "p") =>
+// Company "p" is read by the list tests and never changed; "q" is where tests add people and record leave (default rules,
+// never changed); "r" is where tests change the company's rules and holidays.
+export type PeopleCompany = "p" | "q" | "r";
+export const peopleEmail = (project: string, who: "ready" | "recruiter" | "employee" = "ready", company: PeopleCompany = "p") =>
   `${who}-${project}@e2e-${company}-${project}.test`;
 
-export async function loginToPeople(page: Page, project: string, who: "ready" | "recruiter" | "employee" = "ready", company: "p" | "q" = "p") {
+export async function loginToPeople(page: Page, project: string, who: "ready" | "recruiter" | "employee" = "ready", company: PeopleCompany = "p") {
   await page.goto("/login");
   await page.getByLabel("Email").fill(peopleEmail(project, who, company));
   await page.getByLabel("Password").fill(NEW_PASSWORD);
@@ -83,4 +85,30 @@ export async function createEmployee(page: Page, data: Record<string, unknown>) 
   const res = await page.request.post("/api/backend/people/employees", { data, headers: { Origin: new URL(page.url()).origin } });
   expect(res.status(), await res.text()).toBe(201);
   return (await res.json()) as { id: string; name: string; employee_no: string };
+}
+
+/** The Monday of the nth week of March next year, as YYYY-MM-DD: far enough ahead that nothing collides, and a known weekday. */
+export function mondayOfWeek(week: number) {
+  const d = new Date(Date.UTC(new Date().getFullYear() + 1, 2, 1));
+  while (d.getUTCDay() !== 1) d.setUTCDate(d.getUTCDate() + 1);
+  d.setUTCDate(d.getUTCDate() + 7 * week);
+  return d.toISOString().slice(0, 10);
+}
+
+export function addDays(iso: string, days: number) {
+  const d = new Date(`${iso}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString().slice(0, 10);
+}
+
+/** Record leave through the signed-in session, for tests that need some to exist. */
+export async function recordLeave(page: Page, data: Record<string, unknown>) {
+  const res = await page.request.post("/api/backend/people/leave", { data, headers: { Origin: new URL(page.url()).origin } });
+  expect(res.status(), await res.text()).toBe(201);
+  return (await res.json()) as { id: string; days: number };
+}
+
+export async function leaveTypeId(page: Page, code: string) {
+  const types = (await (await page.request.get("/api/backend/people/leave-types")).json()) as { id: string; code: string }[];
+  return types.find((t) => t.code === code)!.id;
 }

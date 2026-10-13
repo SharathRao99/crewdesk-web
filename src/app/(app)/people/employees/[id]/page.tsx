@@ -21,15 +21,17 @@ export default async function Page({ params }: PageProps<"/people/employees/[id]
   const session = await requireSession();
   const api = serverApi(apiHeaders(session));
   // Both at once: the employee and the manager choices the form needs.
-  const [employee, options] = await Promise.all([
+  const [employee, options, balances] = await Promise.all([
     api.GET("/people/employees/{employee_id}", { params: { path: { employee_id: id } } }),
     api.GET("/people/employees/options"),
+    api.GET("/people/employees/{employee_id}/balances", { params: { path: { employee_id: id }, query: {} } }),
   ]);
   if (employee.response.status === 404) notFound();
 
   const queryClient = getQueryClient();
   if (employee.data) queryClient.setQueryData(peopleKeys.detail(id), employee.data);
   if (options.data) queryClient.setQueryData(peopleKeys.options, options.data);
+  if (balances.data) queryClient.setQueryData(peopleKeys.balances(id, null), balances.data);
   return (
     <HydrationBoundary state={dehydrate(queryClient)}>
       <EmployeeDetailPage id={id} />

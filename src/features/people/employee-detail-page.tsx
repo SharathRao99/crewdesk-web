@@ -5,6 +5,7 @@ import Link from "next/link";
 import { buttonVariants } from "@/components/ui/button";
 
 import { EmployeeForm } from "./employee-form";
+import { EmployeePanels } from "./employee-panels";
 import { useEmployee } from "./queries";
 import { EmployeeFormSkeleton } from "./skeletons";
 
@@ -25,5 +26,5 @@ export function EmployeeDetailPage({ id }: { id: string }) {
   }
   if (!data) return <EmployeeFormSkeleton />;
   // A new key after each save, so the form starts again from what the server now holds.
-  return <EmployeeForm key={data.updated_at} employee={data} />;
+  return <EmployeeForm key={data.updated_at} employee={data} aboveForm={<EmployeePanels employee={data} />} />;
 }

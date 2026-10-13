@@ -30,7 +30,7 @@ const fromEmployee = (e: EmployeeOut): EmployeeFormValues => ({
 });
 
 /** Add a new employee, or edit an existing one. Same fields; the API re-checks everything. */
-export function EmployeeForm({ employee }: { employee?: EmployeeOut }) {
+export function EmployeeForm({ employee, aboveForm }: { employee?: EmployeeOut; aboveForm?: React.ReactNode }) {
   const router = useRouter();
   const create = useCreateEmployee();
   const update = useUpdateEmployee(employee?.id ?? "");
@@ -89,7 +89,7 @@ export function EmployeeForm({ employee }: { employee?: EmployeeOut }) {
   );
 
   return (
-    <div className="mx-auto max-w-3xl">
+    <div className="mx-auto max-w-4xl">
       <Link href="/people/employees" className={buttonVariants({ variant: "ghost", className: "-ml-3 mb-2 h-9" })}><ArrowLeft /> Employees</Link>
       {employee ? (
         <div className="flex items-center gap-4">
@@ -107,6 +107,8 @@ export function EmployeeForm({ employee }: { employee?: EmployeeOut }) {
         <h1 className="text-xl font-semibold">Add employee</h1>
       )}
 
+      {aboveForm}
+      {aboveForm && <h2 className="mt-8 font-medium">Details</h2>}
       <form onSubmit={(e) => { e.preventDefault(); e.stopPropagation(); form.handleSubmit(); }} noValidate className="mt-4 flex flex-col gap-4">
         {serverError && <div role="alert" className="rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive">{serverError}</div>}
         <div className="grid gap-4 md:grid-cols-2">

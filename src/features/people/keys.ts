@@ -1,3 +1,4 @@
+import type { LeaveListParams } from "./leave-schema";
 import type { ListParams } from "./schema";
 
 // Query keys for People. A plain module (not "use client"), so server pages can prefetch under exactly the
@@ -8,4 +9,13 @@ export const peopleKeys = {
   list: (p: ListParams) => ["people", "employees", "list", p] as const,
   detail: (id: string) => ["people", "employees", "detail", id] as const,
   options: ["people", "employees", "options"] as const,
+  policy: ["people", "policy"] as const,
+  leaveTypes: ["people", "leave-types"] as const,
+  holidays: (year: number) => ["people", "holidays", year] as const,
+  leaveLists: () => ["people", "leave", "list"] as const,
+  leaveList: (p: LeaveListParams) => ["people", "leave", "list", p] as const,
+  leaveDetail: (id: string) => ["people", "leave", "detail", id] as const,
+  balances: (employeeId: string, year: number | null) => ["people", "balances", employeeId, year] as const,
+  balancesOf: (employeeId: string) => ["people", "balances", employeeId] as const,
+  adjustments: (employeeId: string) => ["people", "adjustments", employeeId] as const,
 };

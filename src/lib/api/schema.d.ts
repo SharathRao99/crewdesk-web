@@ -543,10 +543,285 @@ export interface paths {
         patch: operations["update_employee_people_employees__employee_id__patch"];
         trace?: never;
     };
+    "/people/policy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Policy */
+        get: operations["get_policy_people_policy_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update Policy */
+        patch: operations["update_policy_people_policy_patch"];
+        trace?: never;
+    };
+    "/people/leave-types": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Leave Types */
+        get: operations["list_leave_types_people_leave_types_get"];
+        put?: never;
+        /** Create Leave Type */
+        post: operations["create_leave_type_people_leave_types_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/people/leave-types/{type_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update Leave Type */
+        patch: operations["update_leave_type_people_leave_types__type_id__patch"];
+        trace?: never;
+    };
+    "/people/holidays": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Holidays */
+        get: operations["list_holidays_people_holidays_get"];
+        put?: never;
+        /** Create Holiday */
+        post: operations["create_holiday_people_holidays_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/people/holidays/{holiday_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Holiday */
+        delete: operations["delete_holiday_people_holidays__holiday_id__delete"];
+        options?: never;
+        head?: never;
+        /** Update Holiday */
+        patch: operations["update_holiday_people_holidays__holiday_id__patch"];
+        trace?: never;
+    };
+    "/people/leave/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Preview Leave */
+        post: operations["preview_leave_people_leave_preview_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/people/leave": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Leave */
+        get: operations["list_leave_people_leave_get"];
+        put?: never;
+        /** Record Leave */
+        post: operations["record_leave_people_leave_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/people/leave/{leave_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Leave */
+        get: operations["get_leave_people_leave__leave_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update Leave */
+        patch: operations["update_leave_people_leave__leave_id__patch"];
+        trace?: never;
+    };
+    "/people/leave/{leave_id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel Leave */
+        post: operations["cancel_leave_people_leave__leave_id__cancel_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/people/employees/{employee_id}/balances": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Employee Balances */
+        get: operations["employee_balances_people_employees__employee_id__balances_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/people/employees/{employee_id}/leave-adjustments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Adjustments */
+        get: operations["list_adjustments_people_employees__employee_id__leave_adjustments_get"];
+        put?: never;
+        /** Add Adjustment */
+        post: operations["add_adjustment_people_employees__employee_id__leave_adjustments_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/people/employees/{employee_id}/probation/extend": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Extend Probation */
+        post: operations["extend_probation_people_employees__employee_id__probation_extend_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/people/employees/{employee_id}/probation/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Confirm Probation */
+        post: operations["confirm_probation_people_employees__employee_id__probation_confirm_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/people/employees/{employee_id}/notice": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Give Notice */
+        post: operations["give_notice_people_employees__employee_id__notice_post"];
+        /** Withdraw Notice */
+        delete: operations["withdraw_notice_people_employees__employee_id__notice_delete"];
+        options?: never;
+        head?: never;
+        /** Adjust Notice */
+        patch: operations["adjust_notice_people_employees__employee_id__notice_patch"];
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AdjustmentIn */
+        AdjustmentIn: {
+            /** Type Id */
+            type_id: string;
+            /** Year */
+            year: number;
+            /** Days */
+            days: number;
+            /** Reason */
+            reason: string;
+        };
+        /** AdjustmentOut */
+        AdjustmentOut: {
+            /** Id */
+            id: string;
+            /** Type Id */
+            type_id: string;
+            /** Type Name */
+            type_name: string;
+            /** Year */
+            year: number;
+            /** Days */
+            days: number;
+            /** Reason */
+            reason: string;
+            /** Created At */
+            created_at: string;
+        };
         /** AvatarIn */
         AvatarIn: {
             /** Style */
@@ -560,6 +835,48 @@ export interface components {
             style: string;
             /** Seed */
             seed: string;
+        };
+        /** BalanceRow */
+        BalanceRow: {
+            /** Type Id */
+            type_id: string;
+            /** Code */
+            code: string;
+            /** Name */
+            name: string;
+            /** Paid */
+            paid: boolean;
+            /** Active */
+            active: boolean;
+            /** Entitlement */
+            entitlement?: number | null;
+            /**
+             * Carried In
+             * @default 0
+             */
+            carried_in: number;
+            /**
+             * Adjusted
+             * @default 0
+             */
+            adjusted: number;
+            /** Used */
+            used: number;
+            /** Remaining */
+            remaining?: number | null;
+        };
+        /** BalancesOut */
+        BalancesOut: {
+            /** Year */
+            year: number;
+            /** Label */
+            label: string;
+            /** Starts */
+            starts: string;
+            /** Ends */
+            ends: string;
+            /** Types */
+            types: components["schemas"]["BalanceRow"][];
         };
         /** BudgetIn */
         BudgetIn: {
@@ -840,6 +1157,8 @@ export interface components {
             status: string;
             /** Has Login */
             has_login: boolean;
+            probation: components["schemas"]["ProbationOut"];
+            notice?: components["schemas"]["NoticeOut"] | null;
             /** Created At */
             created_at: string;
             /** Updated At */
@@ -913,6 +1232,29 @@ export interface components {
         HTTPValidationError: {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
+        };
+        /** HolidayIn */
+        HolidayIn: {
+            /** Date */
+            date: string;
+            /** Name */
+            name: string;
+        };
+        /** HolidayOut */
+        HolidayOut: {
+            /** Id */
+            id: string;
+            /** Date */
+            date: string;
+            /** Name */
+            name: string;
+        };
+        /** HolidayPatch */
+        HolidayPatch: {
+            /** Date */
+            date?: string | null;
+            /** Name */
+            name?: string | null;
         };
         /** JobCreate */
         JobCreate: {
@@ -1046,12 +1388,242 @@ export interface components {
             /** Finished At */
             finished_at?: string | null;
         };
+        /** LeaveCancelIn */
+        LeaveCancelIn: {
+            /** Reason */
+            reason?: string | null;
+        };
+        /** LeaveIn */
+        LeaveIn: {
+            /** Employee Id */
+            employee_id: string;
+            /** Type Id */
+            type_id: string;
+            /** Start Date */
+            start_date: string;
+            /** End Date */
+            end_date?: string | null;
+            /**
+             * Day Part
+             * @default full
+             */
+            day_part: string;
+            /** Reason */
+            reason?: string | null;
+            /** Note */
+            note?: string | null;
+            /** Approved By Id */
+            approved_by_id?: string | null;
+            /**
+             * Allow Over Balance
+             * @default false
+             */
+            allow_over_balance: boolean;
+        };
+        /** LeaveList */
+        LeaveList: {
+            /** Items */
+            items: components["schemas"]["LeaveOut"][];
+            /** Total */
+            total: number;
+            /** Page */
+            page: number;
+            /** Page Size */
+            page_size: number;
+        };
+        /** LeaveOut */
+        LeaveOut: {
+            /** Id */
+            id: string;
+            /** Employee Id */
+            employee_id: string;
+            /** Employee Name */
+            employee_name?: string | null;
+            /** Type Id */
+            type_id: string;
+            /** Type Code */
+            type_code: string;
+            /** Type Name */
+            type_name: string;
+            /** Start Date */
+            start_date: string;
+            /** End Date */
+            end_date: string;
+            /** Day Part */
+            day_part: string;
+            /** Days */
+            days: number;
+            /** Reason */
+            reason?: string | null;
+            /** Note */
+            note?: string | null;
+            /** Approved By Id */
+            approved_by_id?: string | null;
+            /** Approved By Name */
+            approved_by_name?: string | null;
+            /** Over Balance */
+            over_balance: boolean;
+            /** Status */
+            status: string;
+            /** Created At */
+            created_at: string;
+        };
+        /**
+         * LeavePatch
+         * @description Only details that do not change the days. For other changes, cancel and record again.
+         */
+        LeavePatch: {
+            /** Reason */
+            reason?: string | null;
+            /** Note */
+            note?: string | null;
+            /** Approved By Id */
+            approved_by_id?: string | null;
+        };
+        /** LeavePreviewIn */
+        LeavePreviewIn: {
+            /** Employee Id */
+            employee_id: string;
+            /** Type Id */
+            type_id: string;
+            /** Start Date */
+            start_date: string;
+            /** End Date */
+            end_date?: string | null;
+            /**
+             * Day Part
+             * @default full
+             */
+            day_part: string;
+        };
+        /** LeavePreviewOut */
+        LeavePreviewOut: {
+            /** Days */
+            days: number;
+            /** Skipped Weekend */
+            skipped_weekend: number;
+            /** Skipped Holidays */
+            skipped_holidays: components["schemas"]["SkippedHoliday"][];
+            /** Years */
+            years: components["schemas"]["YearEffect"][];
+            /** Over Balance */
+            over_balance: boolean;
+            /** Conflict */
+            conflict?: string | null;
+            /** Unlimited */
+            unlimited: boolean;
+        };
+        /** LeaveTypeIn */
+        LeaveTypeIn: {
+            /** Code */
+            code: string;
+            /** Name */
+            name: string;
+            /** Days Per Year */
+            days_per_year?: number | null;
+            /**
+             * Paid
+             * @default true
+             */
+            paid: boolean;
+            /**
+             * Carry Forward Max
+             * @default 0
+             */
+            carry_forward_max: number;
+            /**
+             * Counts Weekends
+             * @default false
+             */
+            counts_weekends: boolean;
+        };
+        /** LeaveTypeOut */
+        LeaveTypeOut: {
+            /** Id */
+            id: string;
+            /** Code */
+            code: string;
+            /** Name */
+            name: string;
+            /** Days Per Year */
+            days_per_year?: number | null;
+            /** Paid */
+            paid: boolean;
+            /** Carry Forward Max */
+            carry_forward_max: number;
+            /** Counts Weekends */
+            counts_weekends: boolean;
+            /** Active */
+            active: boolean;
+        };
+        /** LeaveTypePatch */
+        LeaveTypePatch: {
+            /** Code */
+            code?: string | null;
+            /** Name */
+            name?: string | null;
+            /** Days Per Year */
+            days_per_year?: number | null;
+            /** Paid */
+            paid?: boolean | null;
+            /** Carry Forward Max */
+            carry_forward_max?: number | null;
+            /** Counts Weekends */
+            counts_weekends?: boolean | null;
+            /** Active */
+            active?: boolean | null;
+        };
         /** LoginBody */
         LoginBody: {
             /** Email */
             email: string;
             /** Password */
             password: string;
+        };
+        /** NoticeAdjustIn */
+        NoticeAdjustIn: {
+            /** Last Working Day */
+            last_working_day: string;
+            /** Reason */
+            reason: string;
+            /** Requested By */
+            requested_by: string;
+        };
+        /** NoticeAdjustmentOut */
+        NoticeAdjustmentOut: {
+            /** From Date */
+            from_date: string;
+            /** To Date */
+            to_date: string;
+            /** Reason */
+            reason: string;
+            /** Requested By */
+            requested_by: string;
+            /** At */
+            at: string;
+        };
+        /** NoticeGiveIn */
+        NoticeGiveIn: {
+            /** Given On */
+            given_on: string;
+            /** Note */
+            note?: string | null;
+        };
+        /** NoticeOut */
+        NoticeOut: {
+            /** Given On */
+            given_on: string;
+            /** Last Working Day */
+            last_working_day: string;
+            /** Basis */
+            basis: string;
+            /** Note */
+            note?: string | null;
+            /**
+             * Adjustments
+             * @default []
+             */
+            adjustments: components["schemas"]["NoticeAdjustmentOut"][];
         };
         /** PasswordBody */
         PasswordBody: {
@@ -1060,12 +1632,50 @@ export interface components {
             /** New */
             new: string;
         };
+        /** PeriodIO */
+        PeriodIO: {
+            /** Amount */
+            amount: number;
+            /** Unit */
+            unit: string;
+        };
         /** PlaceholderOut */
         PlaceholderOut: {
             /** Name */
             name: string;
             /** Description */
             description: string;
+        };
+        /** PolicyOut */
+        PolicyOut: {
+            /** Year Start Month */
+            year_start_month: number;
+            /** Weekend Days */
+            weekend_days: number[];
+            /** Probation Months */
+            probation_months: number;
+            notice_period: components["schemas"]["PeriodIO"];
+            probation_notice_period: components["schemas"]["PeriodIO"];
+            /** Prorate New Joiners */
+            prorate_new_joiners: boolean;
+            /** Updated At */
+            updated_at?: string | null;
+        };
+        /**
+         * PolicyPatch
+         * @description Only the rules sent are changed.
+         */
+        PolicyPatch: {
+            /** Year Start Month */
+            year_start_month?: number | null;
+            /** Weekend Days */
+            weekend_days?: number[] | null;
+            /** Probation Months */
+            probation_months?: number | null;
+            notice_period?: components["schemas"]["PeriodIO"] | null;
+            probation_notice_period?: components["schemas"]["PeriodIO"] | null;
+            /** Prorate New Joiners */
+            prorate_new_joiners?: boolean | null;
         };
         /** PreviewIn */
         PreviewIn: {
@@ -1093,6 +1703,43 @@ export interface components {
             unknown: string[];
             /** Sample */
             sample: boolean;
+        };
+        /** ProbationConfirmIn */
+        ProbationConfirmIn: {
+            /** Confirmed On */
+            confirmed_on?: string | null;
+        };
+        /** ProbationExtendIn */
+        ProbationExtendIn: {
+            /** New End Date */
+            new_end_date: string;
+            /** Reason */
+            reason: string;
+        };
+        /** ProbationExtensionOut */
+        ProbationExtensionOut: {
+            /** From Date */
+            from_date: string;
+            /** To Date */
+            to_date: string;
+            /** Reason */
+            reason: string;
+            /** At */
+            at: string;
+        };
+        /** ProbationOut */
+        ProbationOut: {
+            /** Status */
+            status: string;
+            /** End Date */
+            end_date: string;
+            /** Confirmed On */
+            confirmed_on?: string | null;
+            /**
+             * Extensions
+             * @default []
+             */
+            extensions: components["schemas"]["ProbationExtensionOut"][];
         };
         /** PublicAnswersIn */
         PublicAnswersIn: {
@@ -1341,6 +1988,13 @@ export interface components {
             /** Session Version */
             session_version: number;
         };
+        /** SkippedHoliday */
+        SkippedHoliday: {
+            /** Date */
+            date: string;
+            /** Name */
+            name: string;
+        };
         /** StatusCount */
         StatusCount: {
             /** Status */
@@ -1420,6 +2074,17 @@ export interface components {
             input?: unknown;
             /** Context */
             ctx?: Record<string, never>;
+        };
+        /** YearEffect */
+        YearEffect: {
+            /** Label */
+            label: string;
+            /** Days */
+            days: number;
+            /** Remaining Before */
+            remaining_before?: number | null;
+            /** Remaining After */
+            remaining_after?: number | null;
         };
     };
     responses: never;
@@ -2935,6 +3600,884 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["EmployeePatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EmployeeOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_policy_people_policy_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-tenant"?: string | null;
+                "x-user-id"?: string | null;
+                "x-session-version"?: string | null;
+                "x-service-key"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PolicyOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_policy_people_policy_patch: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-tenant"?: string | null;
+                "x-user-id"?: string | null;
+                "x-session-version"?: string | null;
+                "x-service-key"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PolicyPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PolicyOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_leave_types_people_leave_types_get: {
+        parameters: {
+            query?: {
+                include_inactive?: boolean;
+            };
+            header?: {
+                "x-tenant"?: string | null;
+                "x-user-id"?: string | null;
+                "x-session-version"?: string | null;
+                "x-service-key"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeaveTypeOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_leave_type_people_leave_types_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-tenant"?: string | null;
+                "x-user-id"?: string | null;
+                "x-session-version"?: string | null;
+                "x-service-key"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LeaveTypeIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeaveTypeOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_leave_type_people_leave_types__type_id__patch: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-tenant"?: string | null;
+                "x-user-id"?: string | null;
+                "x-session-version"?: string | null;
+                "x-service-key"?: string | null;
+            };
+            path: {
+                type_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LeaveTypePatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeaveTypeOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_holidays_people_holidays_get: {
+        parameters: {
+            query?: {
+                year?: number | null;
+            };
+            header?: {
+                "x-tenant"?: string | null;
+                "x-user-id"?: string | null;
+                "x-session-version"?: string | null;
+                "x-service-key"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HolidayOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_holiday_people_holidays_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-tenant"?: string | null;
+                "x-user-id"?: string | null;
+                "x-session-version"?: string | null;
+                "x-service-key"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HolidayIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HolidayOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_holiday_people_holidays__holiday_id__delete: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-tenant"?: string | null;
+                "x-user-id"?: string | null;
+                "x-session-version"?: string | null;
+                "x-service-key"?: string | null;
+            };
+            path: {
+                holiday_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_holiday_people_holidays__holiday_id__patch: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-tenant"?: string | null;
+                "x-user-id"?: string | null;
+                "x-session-version"?: string | null;
+                "x-service-key"?: string | null;
+            };
+            path: {
+                holiday_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HolidayPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HolidayOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    preview_leave_people_leave_preview_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-tenant"?: string | null;
+                "x-user-id"?: string | null;
+                "x-session-version"?: string | null;
+                "x-service-key"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LeavePreviewIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeavePreviewOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_leave_people_leave_get: {
+        parameters: {
+            query?: {
+                employee_id?: string;
+                type_id?: string;
+                status?: string;
+                date_from?: string;
+                date_to?: string;
+                page?: number;
+                page_size?: number;
+            };
+            header?: {
+                "x-tenant"?: string | null;
+                "x-user-id"?: string | null;
+                "x-session-version"?: string | null;
+                "x-service-key"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeaveList"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    record_leave_people_leave_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-tenant"?: string | null;
+                "x-user-id"?: string | null;
+                "x-session-version"?: string | null;
+                "x-service-key"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LeaveIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeaveOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_leave_people_leave__leave_id__get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-tenant"?: string | null;
+                "x-user-id"?: string | null;
+                "x-session-version"?: string | null;
+                "x-service-key"?: string | null;
+            };
+            path: {
+                leave_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeaveOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_leave_people_leave__leave_id__patch: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-tenant"?: string | null;
+                "x-user-id"?: string | null;
+                "x-session-version"?: string | null;
+                "x-service-key"?: string | null;
+            };
+            path: {
+                leave_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LeavePatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeaveOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    cancel_leave_people_leave__leave_id__cancel_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-tenant"?: string | null;
+                "x-user-id"?: string | null;
+                "x-session-version"?: string | null;
+                "x-service-key"?: string | null;
+            };
+            path: {
+                leave_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LeaveCancelIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeaveOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    employee_balances_people_employees__employee_id__balances_get: {
+        parameters: {
+            query?: {
+                year?: number | null;
+            };
+            header?: {
+                "x-tenant"?: string | null;
+                "x-user-id"?: string | null;
+                "x-session-version"?: string | null;
+                "x-service-key"?: string | null;
+            };
+            path: {
+                employee_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BalancesOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_adjustments_people_employees__employee_id__leave_adjustments_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-tenant"?: string | null;
+                "x-user-id"?: string | null;
+                "x-session-version"?: string | null;
+                "x-service-key"?: string | null;
+            };
+            path: {
+                employee_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdjustmentOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_adjustment_people_employees__employee_id__leave_adjustments_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-tenant"?: string | null;
+                "x-user-id"?: string | null;
+                "x-session-version"?: string | null;
+                "x-service-key"?: string | null;
+            };
+            path: {
+                employee_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdjustmentIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdjustmentOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    extend_probation_people_employees__employee_id__probation_extend_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-tenant"?: string | null;
+                "x-user-id"?: string | null;
+                "x-session-version"?: string | null;
+                "x-service-key"?: string | null;
+            };
+            path: {
+                employee_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProbationExtendIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EmployeeOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    confirm_probation_people_employees__employee_id__probation_confirm_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-tenant"?: string | null;
+                "x-user-id"?: string | null;
+                "x-session-version"?: string | null;
+                "x-service-key"?: string | null;
+            };
+            path: {
+                employee_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProbationConfirmIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EmployeeOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    give_notice_people_employees__employee_id__notice_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-tenant"?: string | null;
+                "x-user-id"?: string | null;
+                "x-session-version"?: string | null;
+                "x-service-key"?: string | null;
+            };
+            path: {
+                employee_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NoticeGiveIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EmployeeOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    withdraw_notice_people_employees__employee_id__notice_delete: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-tenant"?: string | null;
+                "x-user-id"?: string | null;
+                "x-session-version"?: string | null;
+                "x-service-key"?: string | null;
+            };
+            path: {
+                employee_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EmployeeOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    adjust_notice_people_employees__employee_id__notice_patch: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-tenant"?: string | null;
+                "x-user-id"?: string | null;
+                "x-session-version"?: string | null;
+                "x-service-key"?: string | null;
+            };
+            path: {
+                employee_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NoticeAdjustIn"];
             };
         };
         responses: {

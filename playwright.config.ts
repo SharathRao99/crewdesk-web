@@ -6,7 +6,7 @@ const viewports = {
   phone: { width: 375, height: 812 },
   tablet: { width: 768, height: 1024 },
   desktop: { width: 1280, height: 800 },
-  narrow: { width: 320, height: 640 }, // the smallest phones still in use: only narrow.spec.ts runs here
+  narrow: { width: 320, height: 640 }, // the smallest phones still in use: only narrow.spec.ts and people-narrow.spec.ts run here
 };
 
 // The tests run against their own API and their own databases (names start with e2e_), on their
@@ -35,7 +35,7 @@ export default defineConfig({
   projects: Object.entries(viewports).map(([name, viewport]) => ({
     name,
     use: { viewport, isMobile: name === "phone" || name === "narrow", hasTouch: name !== "desktop" },
-    ...(name === "narrow" ? { testMatch: /narrow\.spec\.ts/ } : { testIgnore: /narrow\.spec\.ts/ }),
+    ...(name === "narrow" ? { testMatch: /(people-)?narrow\.spec\.ts/ } : { testIgnore: /(people-)?narrow\.spec\.ts/ }),
   })),
   webServer: [
     {
