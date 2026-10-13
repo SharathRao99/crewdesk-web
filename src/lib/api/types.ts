@@ -41,3 +41,5 @@ export type AdjustmentIn = S["AdjustmentIn"];
 export type AdjustmentOut = S["AdjustmentOut"];
 export type ProbationOut = S["ProbationOut"];
 export type NoticeOut = S["NoticeOut"];
+export type LoginLinkOut = S["LoginLinkOut"];
+export type LoginOut = S["LoginOut"];

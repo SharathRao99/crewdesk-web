@@ -44,7 +44,7 @@ export default defineConfig({
       env: apiEnv,
       url: `http://127.0.0.1:${API_PORT}/health`,
       reuseExistingServer: false,
-      timeout: 60_000,
+      timeout: 240_000,
     },
     {
       // A production build: no page compiles while the tests run (so no slow first visits), it uses less disk

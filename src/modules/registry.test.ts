@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { MODULES, homeFor, moduleOfPath, modulesFor } from "@/modules/registry";
+import { MODULES, homeFor, moduleOfPath, modulesFor, navFor } from "@/modules/registry";
 
 describe("module registry", () => {
   it("lists only known modules the user has, in launcher order", () => {
@@ -20,7 +20,14 @@ describe("module registry", () => {
     expect(homeFor(["hiring", "people"])).toBe("/");
     expect(homeFor([])).toBe("/");
   });
+  it("gives employees their own menu and landing page", () => {
+    expect(navFor(MODULES.people, "employee").map((i) => i.href)).toEqual(["/people/me", "/people/me/leave", "/people/me/holidays"]);
+    expect(navFor(MODULES.people, "admin").map((i) => i.href)).toContain("/people/employees");
+    expect(navFor(MODULES.hiring, "employee")).toBe(MODULES.hiring.nav); // no menu of their own: the full one (the API refuses them anyway)
+    expect(homeFor(["people"], "employee")).toBe("/people/me");
+    expect(homeFor(["people"], "admin")).toBe("/people/employees");
+  });
   it("keeps every nav link under its module's base path", () => {
-    for (const m of Object.values(MODULES)) for (const item of m.nav) expect(item.href.startsWith(m.basePath)).toBe(true);
+    for (const m of Object.values(MODULES)) for (const item of [...m.nav, ...(m.selfNav ?? [])]) expect(item.href.startsWith(m.basePath)).toBe(true);
   });
 });

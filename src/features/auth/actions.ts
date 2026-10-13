@@ -6,7 +6,7 @@ import { z } from "zod";
 
 import { serverApi } from "@/lib/api/server";
 import { clientAddress } from "@/lib/client-ip";
-import { newPassword, text } from "@/lib/schemas";
+import { linkToken, newPassword, text } from "@/lib/schemas";
 import { apiHeaders, createSession, deleteSession, requireSession } from "@/lib/session";
 import { homeFor } from "@/modules/registry";
 
@@ -39,7 +39,7 @@ export async function login(_: FormState, formData: FormData): Promise<FormState
     uid: data.id, tenant: data.tenant, role: data.role as "admin" | "recruiter" | "employee",
     mustChange: data.must_change_password, sv: data.session_version,
   });
-  redirect(data.must_change_password ? "/change-password" : homeFor(data.modules ?? []));
+  redirect(data.must_change_password ? "/change-password" : homeFor(data.modules ?? [], data.role));
 }
 
 export async function logout() {
@@ -70,5 +70,38 @@ export async function changePassword(_: FormState, formData: FormData): Promise<
   // Changing the password ends every other session; this one carries on with the new version.
   await createSession({ ...session, mustChange: false, sv: data.session_version });
   const me = await serverApi({ ...apiHeaders({ ...session, sv: data.session_version }) }).GET("/me");
-  redirect(homeFor(me.data?.modules ?? []));
+  redirect(homeFor(me.data?.modules ?? [], me.data?.role));
+}
+
+// ---------- setting up an employee login from the link HR gave them ----------
+
+const JoinSchema = z
+  .object({ token: linkToken, password: newPassword, confirm: z.string() })
+  .refine((v) => v.password === v.confirm, { message: "The two passwords do not match", path: ["confirm"] });
+
+export async function joinAction(_: FormState, formData: FormData): Promise<FormState> {
+  const parsed = JoinSchema.safeParse(Object.fromEntries(formData));
+  if (!parsed.success) return { error: parsed.error.issues[0].message };
+
+  let result;
+  try {
+    const ip = clientAddress(await headers());
+    result = await serverApi({ "X-Client-IP": ip }).POST("/public/join/{token}", {
+      params: { path: { token: parsed.data.token } }, body: { password: parsed.data.password },
+    });
+  } catch {
+    return { error: "This is unavailable right now. Please try again." };
+  }
+  const { data, response } = result;
+  if (!data) {
+    if (response.status === 410) return { error: "This link is no longer valid. Ask HR for a new one." };
+    if (response.status === 429) return { error: "Too many attempts. Please wait a few minutes and try again." };
+    if (response.status === 422) return { error: "Use at least 10 characters" };
+    return { error: "This is unavailable right now. Please try again." };
+  }
+  await createSession({
+    uid: data.id, tenant: data.tenant, role: data.role as "admin" | "recruiter" | "employee",
+    mustChange: false, sv: data.session_version,
+  });
+  redirect(homeFor(data.modules ?? [], data.role));
 }

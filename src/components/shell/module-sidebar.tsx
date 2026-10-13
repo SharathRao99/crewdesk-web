@@ -11,7 +11,7 @@ import {
 } from "@/components/ui/sidebar";
 import { isActive } from "@/features/jobs/progress";
 import { useJobs } from "@/features/jobs/queries";
-import { MODULES, type ModuleId } from "@/modules/registry";
+import { MODULES, navFor, type ModuleId } from "@/modules/registry";
 
 /** Number of sourcing runs in progress, shown on the Hiring "Sourcing runs" link. */
 function ActiveRunsBadge() {
@@ -37,7 +37,7 @@ export function ModuleSidebar({ moduleId }: { moduleId: ModuleId }) {
           <SidebarGroupLabel>{def.label}</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
-              {def.nav.map(({ href, label, icon: Icon }) => (
+              {navFor(def, me.role).map(({ href, label, icon: Icon }) => (
                 <SidebarMenuItem key={href}>
                   <SidebarMenuButton
                     size="lg"

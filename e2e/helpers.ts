@@ -112,3 +112,11 @@ export async function leaveTypeId(page: Page, code: string) {
   const types = (await (await page.request.get("/api/backend/people/leave-types")).json()) as { id: string; code: string }[];
   return types.find((t) => t.code === code)!.id;
 }
+
+/** The Monday of the nth week of March THIS year (so it counts in the balance a page opens on). */
+export function mondayThisYear(week: number) {
+  const d = new Date(Date.UTC(new Date().getFullYear(), 2, 1));
+  while (d.getUTCDay() !== 1) d.setUTCDate(d.getUTCDate() + 1);
+  d.setUTCDate(d.getUTCDate() + 7 * week);
+  return d.toISOString().slice(0, 10);
+}

@@ -5,7 +5,7 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tansta
 import { api, errorMessage } from "@/lib/api/browser";
 import type {
   AdjustmentIn, AdjustmentOut, BalancesOut, HolidayIn, HolidayOut, LeaveIn, LeaveList, LeaveOut, LeavePreviewOut,
-  LeaveTypeIn, LeaveTypeOut, LeaveTypePatch, PolicyOut, PolicyPatch,
+  LeaveTypeIn, LeaveTypeOut, LeaveTypePatch, LoginLinkOut, PolicyOut, PolicyPatch,
 } from "@/lib/api/types";
 
 import { peopleKeys } from "./keys";
@@ -178,4 +178,22 @@ export function useLifecycle(employeeId: string) {
       onSuccess: refresh,
     }),
   };
+}
+
+// ----- employee login -----
+
+export function useLoginLink(employeeId: string) {
+  const refresh = useRefreshPeople();
+  return useMutation({
+    mutationFn: async (): Promise<LoginLinkOut> => check(await api.POST("/people/employees/{employee_id}/login-link", { params: { path: { employee_id: employeeId } } })),
+    onSuccess: refresh,
+  });
+}
+
+export function useDisableLogin(employeeId: string) {
+  const refresh = useRefreshPeople();
+  return useMutation({
+    mutationFn: async () => check(await api.POST("/people/employees/{employee_id}/login/disable", { params: { path: { employee_id: employeeId } } })),
+    onSuccess: refresh,
+  });
 }

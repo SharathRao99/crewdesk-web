@@ -1,6 +1,6 @@
 // The single list of product modules. The launcher, the sidebars and the route guards all read this.
 // The API mirrors the ids in sourcer/modules.py: a module the API does not grant is refused there too.
-import { Briefcase, CalendarDays, Mail, PartyPopper, Radar, ScrollText, Users, UsersRound, type LucideIcon } from "lucide-react";
+import { Briefcase, CalendarDays, History, Mail, PartyPopper, Radar, ScrollText, Users, UsersRound, type LucideIcon } from "lucide-react";
 
 export const MODULE_IDS = ["hiring", "people"] as const;
 export type ModuleId = (typeof MODULE_IDS)[number];
@@ -15,7 +15,10 @@ export type ModuleDef = {
   basePath: string;
   /** "soon" modules show on the launcher but cannot be opened yet. */
   status: "ready" | "soon";
+  /** The menu for administrators (and anyone without a menu of their own below). */
   nav: NavItem[];
+  /** The menu an employee sees: only their own things. */
+  selfNav?: NavItem[];
 };
 
 export const MODULES: Record<ModuleId, ModuleDef> = {
@@ -46,6 +49,11 @@ export const MODULES: Record<ModuleId, ModuleDef> = {
       { href: "/people/holidays", label: "Holidays", icon: PartyPopper },
       { href: "/people/policy", label: "Company rules", icon: ScrollText },
     ],
+    selfNav: [
+      { href: "/people/me", label: "My leave", icon: CalendarDays },
+      { href: "/people/me/leave", label: "Leave history", icon: History },
+      { href: "/people/me/holidays", label: "Holidays", icon: PartyPopper },
+    ],
   },
 };
 
@@ -61,8 +69,13 @@ export function moduleOfPath(pathname: string): ModuleDef | null {
   return Object.values(MODULES).find((m) => pathname === m.basePath || pathname.startsWith(m.basePath + "/")) ?? null;
 }
 
+/** The menu to show a user inside a module: employees get their own, everyone else the full one. */
+export function navFor(module: ModuleDef, role: string): NavItem[] {
+  return role === "employee" && module.selfNav ? module.selfNav : module.nav;
+}
+
 /** Where to send someone right after sign-in: straight into their only module, else the launcher. */
-export function homeFor(ids: readonly string[]): string {
+export function homeFor(ids: readonly string[], role = "admin"): string {
   const open = modulesFor(ids).filter((m) => m.status === "ready");
-  return open.length === 1 ? open[0].nav[0].href : "/";
+  return open.length === 1 ? navFor(open[0], role)[0].href : "/";
 }

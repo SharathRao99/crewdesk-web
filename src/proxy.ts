@@ -44,8 +44,16 @@ export async function proxy(request: NextRequest) {
   const nonce = Buffer.from(crypto.randomUUID()).toString("base64");
   const headers = securityHeaders(nonce);
 
+  // Pages whose address is itself the credential (the candidate form, the employee setup link): nothing may leak the
+  // address through a referrer, a cache or a search engine.
+  const secretAddress = request.nextUrl.pathname.startsWith("/s/") || request.nextUrl.pathname.startsWith("/join/");
   const finish = (response: NextResponse) => {
     for (const [name, value] of Object.entries(headers)) response.headers.set(name, value);
+    if (secretAddress) {
+      response.headers.set("Referrer-Policy", "no-referrer");
+      response.headers.set("X-Robots-Tag", "noindex, nofollow");
+      response.headers.set("Cache-Control", "no-store");
+    }
     return response;
   };
   const redirect = (path: string) => finish(NextResponse.redirect(new URL(path, request.url)));
@@ -59,7 +67,7 @@ export async function proxy(request: NextRequest) {
   const signedIn = Boolean(await readSession(request.cookies.get(SESSION_COOKIE)?.value));
   const { pathname } = request.nextUrl;
   const onAuthPage = pathname === "/login";
-  const publicPage = pathname.startsWith("/s/"); // the candidate form: no sign-in, and never redirected
+  const publicPage = pathname.startsWith("/s/") || pathname.startsWith("/join/"); // the candidate form and the employee setup link: no sign-in, and never redirected
 
   if (publicPage) return next();
   if (!signedIn && !onAuthPage) return redirect("/login");

@@ -18,4 +18,10 @@ export const peopleKeys = {
   balances: (employeeId: string, year: number | null) => ["people", "balances", employeeId, year] as const,
   balancesOf: (employeeId: string) => ["people", "balances", employeeId] as const,
   adjustments: (employeeId: string) => ["people", "adjustments", employeeId] as const,
+  // an employee's own view of themselves
+  me: ["people", "me"] as const,
+  meBalances: (year: number | null) => ["people", "me", "balances", year] as const,
+  meLeave: (page: number, status: string) => ["people", "me", "leave", page, status] as const,
+  meHolidays: (year: number) => ["people", "me", "holidays", year] as const,
+  mePolicy: ["people", "me", "policy"] as const,
 };

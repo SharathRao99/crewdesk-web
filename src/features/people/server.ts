@@ -1,6 +1,7 @@
 import "server-only";
 
 import type { QueryClient } from "@tanstack/react-query";
+import { redirect } from "next/navigation";
 
 import { serverApi } from "@/lib/api/server";
 import { getMe } from "@/lib/me";
@@ -28,4 +29,12 @@ export async function prefetch<T>(queryClient: QueryClient, queryKey: readonly u
       return data;
     },
   });
+}
+
+/** The start of every employee self-service page: employees only. Administrators belong in the HR pages. */
+export async function peopleSelf(): Promise<{ api: ReturnType<typeof serverApi>; queryClient: QueryClient }> {
+  const me = await getMe();
+  if (me.role !== "employee") redirect("/people/employees");
+  const session = await requireSession();
+  return { api: serverApi(apiHeaders(session)), queryClient: getQueryClient() };
 }

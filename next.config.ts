@@ -21,8 +21,17 @@ const nextConfig: NextConfig = {
         ],
       },
       {
-        // The candidate form: the link is the credential, so keep it out of referrers, caches and search engines.
+        // The candidate form: the link is the credential, so keep it out of referrers, caches and search engines (the proxy sets the same for /s and /join).
         source: "/s/:path*",
+        headers: [
+          { key: "Referrer-Policy", value: "no-referrer" },
+          { key: "X-Robots-Tag", value: "noindex, nofollow" },
+          { key: "Cache-Control", value: "no-store" },
+        ],
+      },
+      {
+        // The employee setup link: same reasoning.
+        source: "/join/:path*",
         headers: [
           { key: "Referrer-Policy", value: "no-referrer" },
           { key: "X-Robots-Tag", value: "noindex, nofollow" },

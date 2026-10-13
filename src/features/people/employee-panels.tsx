@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronLeft, ChevronRight, Plus } from "lucide-react";
+import { Check, ChevronLeft, ChevronRight, Copy, Plus } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -15,7 +15,7 @@ import type { BalanceRow, EmployeeOut } from "@/lib/api/types";
 import { cn } from "@/lib/utils";
 
 import { Field, ServerError } from "./fields";
-import { useAdjust, useBalances, useLifecycle } from "./leave-queries";
+import { useAdjust, useBalances, useDisableLogin, useLifecycle, useLoginLink } from "./leave-queries";
 import { adjustmentFormSchema, confirmSchema, dayNum, noticeAdjustSchema, noticeGiveSchema, probationExtendSchema } from "./leave-schema";
 import { formatDate } from "./ui-bits";
 
@@ -26,6 +26,7 @@ export function EmployeePanels({ employee }: { employee: EmployeeOut }) {
       <div className="lg:col-span-2"><BalancesCard employee={employee} /></div>
       <ProbationCard employee={employee} />
       <NoticeCard employee={employee} />
+      <LoginCard employee={employee} />
     </div>
   );
 }
@@ -34,7 +35,7 @@ const card = "rounded-xl border bg-card p-4 sm:p-5";
 
 // ---------- balances ----------
 
-function Meter({ row }: { row: BalanceRow }) {
+export function Meter({ row }: { row: BalanceRow }) {
   if (row.entitlement == null || row.remaining == null) {
     return <p className="text-sm text-muted-foreground">{dayNum(row.used)} used · no limit</p>;
   }
@@ -391,6 +392,104 @@ function WithdrawDialog({ employee, onClose }: { employee: EmployeeOut; onClose:
           <Button variant="destructive" className="h-10" disabled={withdrawNotice.isPending}
             onClick={async () => { try { await withdrawNotice.mutateAsync(); toast.success("Notice withdrawn"); onClose(); } catch (e) { toast.error((e as Error).message); } }}>
             Withdraw notice
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+// ---------- login ----------
+
+const LOGIN_TEXT: Record<string, { label: string; variant: "secondary" | "outline" | "destructive"; help: string }> = {
+  none: { label: "No login", variant: "outline", help: "They cannot sign in yet. Create a link and send it to them yourself (there is no email): they open it and choose a password." },
+  invited: { label: "Waiting", variant: "secondary", help: "A link was created but not used yet. A new link replaces the old one." },
+  active: { label: "Can sign in", variant: "secondary", help: "They sign in with their work email. If they forget their password, create a new link: it resets it." },
+  disabled: { label: "Switched off", variant: "destructive", help: "They cannot sign in. Creating a new link turns the login back on." },
+};
+
+function LoginCard({ employee }: { employee: EmployeeOut }) {
+  const state = employee.login?.state ?? "none";
+  const text = LOGIN_TEXT[state] ?? LOGIN_TEXT.none;
+  const [link, setLink] = useState<{ url: string; expires: string; name: string } | null>(null);
+  const [switching, setSwitching] = useState(false);
+  const make = useLoginLink(employee.id);
+  const create = async () => {
+    try {
+      const made = await make.mutateAsync();
+      setLink({ url: `${window.location.origin}/join/${made.token}`, expires: made.expires_at, name: made.name });
+    } catch (e) {
+      toast.error((e as Error).message);
+    }
+  };
+  return (
+    <section className={card} aria-labelledby="login-h">
+      <div className="flex items-center justify-between gap-2">
+        <h2 id="login-h" className="font-medium">Login</h2>
+        <Badge variant={text.variant}>{text.label}</Badge>
+      </div>
+      {employee.status !== "active" ? (
+        <p className="mt-2 text-sm text-muted-foreground">Inactive employees cannot sign in.</p>
+      ) : (
+        <>
+          <p className="mt-2 text-sm text-muted-foreground">{text.help}</p>
+          {state === "active" && employee.login?.last_login && <p className="mt-1 text-xs text-muted-foreground">Last signed in {formatDate(employee.login.last_login.slice(0, 10))}.</p>}
+          <div className="mt-4 flex flex-wrap gap-2">
+            <Button className="h-10" variant={state === "none" ? "default" : "outline"} disabled={make.isPending} onClick={create}>
+              {make.isPending ? "Creating…" : state === "none" ? "Create login link" : state === "disabled" ? "Create link and turn login on" : "Create new link"}
+            </Button>
+            {(state === "active" || state === "invited") && <Button variant="ghost" className="h-10" onClick={() => setSwitching(true)}>Switch off login</Button>}
+          </div>
+        </>
+      )}
+      {link && <LinkDialog link={link} onClose={() => setLink(null)} />}
+      {switching && <SwitchOffDialog employee={employee} onClose={() => setSwitching(false)} />}
+    </section>
+  );
+}
+
+function LinkDialog({ link, onClose }: { link: { url: string; expires: string; name: string }; onClose: () => void }) {
+  const [copied, setCopied] = useState(false);
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(link.url);
+      setCopied(true);
+    } catch {
+      document.getElementById("login-link")?.focus(); // no clipboard access: select it so it can be copied by hand
+      (document.getElementById("login-link") as HTMLInputElement | null)?.select();
+    }
+  };
+  return (
+    <Dialog open onOpenChange={(o) => !o && onClose()}>
+      <DialogContent className="sm:max-w-md">
+        <DialogHeader>
+          <DialogTitle>Login link for {link.name}</DialogTitle>
+          <DialogDescription>Send this to them yourself (for example in a message). It works once and expires on {formatDate(link.expires.slice(0, 10))}.</DialogDescription>
+        </DialogHeader>
+        <div className="flex gap-2">
+          <Input id="login-link" readOnly value={link.url} className="h-10 font-mono text-xs" onFocus={(e) => e.currentTarget.select()} aria-label="Login link" />
+          <Button type="button" className="h-10 shrink-0" onClick={copy}>{copied ? <><Check /> Copied</> : <><Copy /> Copy</>}</Button>
+        </div>
+        <p className="rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-sm">
+          <b>This is shown once.</b> Anyone who opens it first can set the password for this account, so send it only to {link.name}. If you lose it, create a new one.
+        </p>
+        <DialogFooter><Button className="h-10" onClick={onClose}>Done</Button></DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function SwitchOffDialog({ employee, onClose }: { employee: EmployeeOut; onClose: () => void }) {
+  const off = useDisableLogin(employee.id);
+  return (
+    <Dialog open onOpenChange={(o) => !o && onClose()}>
+      <DialogContent className="sm:max-w-sm">
+        <DialogHeader><DialogTitle>Switch off {employee.name}&apos;s login?</DialogTitle><DialogDescription>They are signed out at once and cannot sign in until you create a new link for them.</DialogDescription></DialogHeader>
+        <DialogFooter className="gap-2">
+          <Button variant="ghost" className="h-10" onClick={onClose}>Keep it on</Button>
+          <Button variant="destructive" className="h-10" disabled={off.isPending}
+            onClick={async () => { try { await off.mutateAsync(); toast.success("Login switched off"); onClose(); } catch (e) { toast.error((e as Error).message); } }}>
+            Switch off
           </Button>
         </DialogFooter>
       </DialogContent>

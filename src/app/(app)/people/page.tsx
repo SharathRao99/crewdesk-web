@@ -1,5 +1,8 @@
 import { redirect } from "next/navigation";
 
-export default function PeopleHome() {
-  redirect("/people/employees");
+import { getMe } from "@/lib/me";
+
+export default async function PeopleHome() {
+  const me = await getMe();
+  redirect(me.role === "employee" ? "/people/me" : "/people/employees");
 }
