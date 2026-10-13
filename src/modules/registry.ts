@@ -1,6 +1,6 @@
 // The single list of product modules. The launcher, the sidebars and the route guards all read this.
 // The API mirrors the ids in sourcer/modules.py: a module the API does not grant is refused there too.
-import { Briefcase, CalendarDays, Mail, Radar, Users, UsersRound, type LucideIcon } from "lucide-react";
+import { Briefcase, Mail, Radar, Users, UsersRound, type LucideIcon } from "lucide-react";
 
 export const MODULE_IDS = ["hiring", "people"] as const;
 export type ModuleId = (typeof MODULE_IDS)[number];
@@ -39,8 +39,8 @@ export const MODULES: Record<ModuleId, ModuleDef> = {
     tagline: "Employee profiles, leave policy and who is off when.",
     icon: UsersRound,
     basePath: "/people",
-    status: "soon",
-    nav: [{ href: "/people", label: "Overview", icon: CalendarDays }],
+    status: "ready",
+    nav: [{ href: "/people/employees", label: "Employees", icon: UsersRound }],
   },
 };
 

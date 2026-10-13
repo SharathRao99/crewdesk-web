@@ -11,10 +11,10 @@ import { PAGE_SIZE } from "./constants";
  * On a phone the count sits on its own line and the buttons shrink to arrows, so even "1-25 of 250" and
  * "1 / 10" fit on a 320px screen without wrapping. From 640px up it is one row with words on the buttons.
  */
-export function PaginationBar({ page, total, onPage, busy }: { page: number; total: number; onPage: (page: number) => void; busy: boolean }) {
-  const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
-  const from = total === 0 ? 0 : (page - 1) * PAGE_SIZE + 1;
-  const to = Math.min(page * PAGE_SIZE, total);
+export function PaginationBar({ page, total, onPage, busy, pageSize = PAGE_SIZE }: { page: number; total: number; onPage: (page: number) => void; busy: boolean; pageSize?: number }) {
+  const pages = Math.max(1, Math.ceil(total / pageSize));
+  const from = total === 0 ? 0 : (page - 1) * pageSize + 1;
+  const to = Math.min(page * pageSize, total);
   return (
     <nav aria-label="Pages" className="flex flex-col gap-2 py-3 sm:flex-row sm:items-center sm:justify-between">
       <p className={cn("whitespace-nowrap text-sm text-muted-foreground", busy && "opacity-60")}>{from}-{to} of {total}</p>

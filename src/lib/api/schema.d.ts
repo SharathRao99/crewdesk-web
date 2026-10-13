@@ -490,6 +490,59 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/people/employees": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Employees */
+        get: operations["list_employees_people_employees_get"];
+        put?: never;
+        /** Create Employee */
+        post: operations["create_employee_people_employees_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/people/employees/options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Employee Options */
+        get: operations["employee_options_people_employees_options_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/people/employees/{employee_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Employee */
+        get: operations["get_employee_people_employees__employee_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update Employee */
+        patch: operations["update_employee_people_employees__employee_id__patch"];
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -721,6 +774,100 @@ export interface components {
             gmail_link?: string | null;
             /** Outlook Link */
             outlook_link?: string | null;
+        };
+        /** EmployeeIn */
+        EmployeeIn: {
+            /** Name */
+            name: string;
+            /** Work Email */
+            work_email: string;
+            /** Joining Date */
+            joining_date: string;
+            /** Employee No */
+            employee_no?: string | null;
+            /** Phone */
+            phone?: string | null;
+            /** Designation */
+            designation?: string | null;
+            /** Department */
+            department?: string | null;
+            /** Manager Id */
+            manager_id?: string | null;
+        };
+        /** EmployeeList */
+        EmployeeList: {
+            /** Items */
+            items: components["schemas"]["EmployeeOut"][];
+            /** Total */
+            total: number;
+            /** Page */
+            page: number;
+            /** Page Size */
+            page_size: number;
+        };
+        /** EmployeeOption */
+        EmployeeOption: {
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+            /** Employee No */
+            employee_no: string;
+        };
+        /** EmployeeOut */
+        EmployeeOut: {
+            /** Id */
+            id: string;
+            /** Employee No */
+            employee_no: string;
+            /** Name */
+            name: string;
+            /** Work Email */
+            work_email: string;
+            /** Phone */
+            phone?: string | null;
+            /** Designation */
+            designation?: string | null;
+            /** Department */
+            department?: string | null;
+            /** Joining Date */
+            joining_date: string;
+            /** Manager Id */
+            manager_id?: string | null;
+            /** Manager Name */
+            manager_name?: string | null;
+            /** Status */
+            status: string;
+            /** Has Login */
+            has_login: boolean;
+            /** Created At */
+            created_at: string;
+            /** Updated At */
+            updated_at: string;
+        };
+        /**
+         * EmployeePatch
+         * @description Only the fields sent are changed.
+         */
+        EmployeePatch: {
+            /** Name */
+            name?: string | null;
+            /** Work Email */
+            work_email?: string | null;
+            /** Joining Date */
+            joining_date?: string | null;
+            /** Employee No */
+            employee_no?: string | null;
+            /** Phone */
+            phone?: string | null;
+            /** Designation */
+            designation?: string | null;
+            /** Department */
+            department?: string | null;
+            /** Manager Id */
+            manager_id?: string | null;
+            /** Status */
+            status?: string | null;
         };
         /** EventOut */
         EventOut: {
@@ -2609,6 +2756,195 @@ export interface operations {
                 };
                 content: {
                     "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_employees_people_employees_get: {
+        parameters: {
+            query?: {
+                q?: string;
+                status?: string;
+                sort?: string;
+                order?: string;
+                page?: number;
+                page_size?: number;
+            };
+            header?: {
+                "x-tenant"?: string | null;
+                "x-user-id"?: string | null;
+                "x-session-version"?: string | null;
+                "x-service-key"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EmployeeList"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_employee_people_employees_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-tenant"?: string | null;
+                "x-user-id"?: string | null;
+                "x-session-version"?: string | null;
+                "x-service-key"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EmployeeIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EmployeeOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    employee_options_people_employees_options_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-tenant"?: string | null;
+                "x-user-id"?: string | null;
+                "x-session-version"?: string | null;
+                "x-service-key"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EmployeeOption"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_employee_people_employees__employee_id__get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-tenant"?: string | null;
+                "x-user-id"?: string | null;
+                "x-session-version"?: string | null;
+                "x-service-key"?: string | null;
+            };
+            path: {
+                employee_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EmployeeOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_employee_people_employees__employee_id__patch: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-tenant"?: string | null;
+                "x-user-id"?: string | null;
+                "x-session-version"?: string | null;
+                "x-service-key"?: string | null;
+            };
+            path: {
+                employee_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EmployeePatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EmployeeOut"];
                 };
             };
             /** @description Validation Error */

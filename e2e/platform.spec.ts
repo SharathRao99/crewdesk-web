@@ -4,19 +4,23 @@ import { loginAs, noSidewaysScroll, readyEmail } from "./helpers";
 
 // The shell around the modules: the Apps screen, getting back to it, old links, and the security headers.
 
-test("the Apps screen is home, a module opens from it, and All apps leads back", async ({ page }, info) => {
+test("the Apps screen is home, each module opens from it, and All apps leads back", async ({ page }, info) => {
   await loginAs(page, readyEmail(info.project.name, "a"));
-  // An administrator has Hiring (ready) and People (coming soon): with one ready app they land straight in it.
-  await expect(page).toHaveURL(/\/hiring\/candidates/);
-
-  await page.getByRole("link", { name: "All apps" }).first().click();
+  // An administrator has Hiring and People, so sign-in lands on the Apps screen.
   await expect(page).toHaveURL(/\/$/);
   await expect(page.getByRole("heading", { name: "Your apps" })).toBeVisible();
-  await expect(page.getByText("Coming soon")).toBeVisible();
   await noSidewaysScroll(page);
 
   await page.getByRole("link", { name: /Hiring/ }).click();
   await expect(page).toHaveURL(/\/hiring\/candidates/);
+  await page.getByRole("link", { name: "All apps" }).first().click();
+  await expect(page).toHaveURL(/\/$/);
+
+  await page.getByRole("link", { name: /People/ }).click();
+  await expect(page).toHaveURL(/\/people\/employees/);
+  await expect(page.getByRole("heading", { name: "Employees" })).toBeVisible();
+  await page.getByRole("link", { name: "All apps" }).first().click();
+  await expect(page).toHaveURL(/\/$/);
 });
 
 test("old links keep working", async ({ page }, info) => {

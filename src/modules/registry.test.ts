@@ -14,11 +14,10 @@ describe("module registry", () => {
     expect(moduleOfPath("/")).toBeNull();
     expect(moduleOfPath("/change-password")).toBeNull();
   });
-  it("sends a single-module user straight in, others to the launcher", () => {
+  it("sends a single-module user straight in, others to the Apps screen", () => {
     expect(homeFor(["hiring"])).toBe("/hiring/candidates");
-    // People is "soon", so it does not count: someone with both modules still lands straight in Hiring.
-    expect(homeFor(["hiring", "people"])).toBe("/hiring/candidates");
-    expect(homeFor(["people"])).toBe("/");
+    expect(homeFor(["people"])).toBe("/people/employees");
+    expect(homeFor(["hiring", "people"])).toBe("/");
     expect(homeFor([])).toBe("/");
   });
   it("keeps every nav link under its module's base path", () => {

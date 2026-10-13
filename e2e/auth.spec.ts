@@ -34,7 +34,7 @@ test("a wrong password shows one generic error and does not sign in", async ({ p
   await expect(page.locator("form").getByRole("alert")).toHaveText("Invalid email or password"); // same words for an unknown email
 });
 
-test("first login forces a new password, then lands on candidates; sign-out ends the session", async ({ page }, info) => {
+test("first login forces a new password, then lands on the Apps screen; sign-out ends the session", async ({ page }, info) => {
   await signIn(page, emailFor(info.project.name, "a"), INITIAL);
   await expect(page).toHaveURL(/\/change-password$/);
   await page.goto("/hiring/candidates"); // cannot skip past it
@@ -50,7 +50,7 @@ test("first login forces a new password, then lands on candidates; sign-out ends
   await page.getByLabel("New password", { exact: true }).fill(NEW_PASSWORD);
   await page.getByLabel("Repeat new password").fill(NEW_PASSWORD);
   await page.getByRole("button", { name: "Save password" }).click();
-  await expect(page).toHaveURL(/\/hiring\/candidates$/);
+  await expect(page).toHaveURL(/\/$/); // the Apps screen: an administrator has Hiring and People
   await expect(page.getByText("Alpha Co").first()).toBeVisible();
   await noSidewaysScroll(page);
 

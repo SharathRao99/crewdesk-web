@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-import { loginAs, noSidewaysScroll, readyEmail, roleFor, seededLinks } from "./helpers";
+import { loginAs, loginToPeople, noSidewaysScroll, readyEmail, roleFor, seededLinks } from "./helpers";
 
 // The smallest phones still in use are 320px wide. These run only at that width (see playwright.config.ts).
 
@@ -80,7 +80,7 @@ test.describe("320px wide", () => {
     for (const [path, heading, action] of [["/hiring/roles", "Roles and budget", "New role"], ["/hiring/templates", "Email templates", "New template"]]) {
       await page.goto(path);
       const title = (await page.getByRole("heading", { name: heading }).boundingBox())!;
-      const button = (await page.getByRole("link", { name: action }).boundingBox())!;
+      const button = (await page.getByRole("link", { name: action }).first().boundingBox())!;
       expect(button.y, `${action} sits below the title`).toBeGreaterThan(title.y + title.height - 1);
       expect(title.width, "the heading has room to breathe").toBeGreaterThan(200);
     }
@@ -110,5 +110,30 @@ test.describe("320px wide", () => {
       expect(b.height).toBeGreaterThanOrEqual(40);
       expect(b.width).toBeGreaterThanOrEqual(40);
     }
+  });
+
+  test("the employee list and form fit and are easy to tap", async ({ page }) => {
+    await loginToPeople(page, "narrow");
+    await page.goto("/people/employees");
+    await expect(page.getByText("1-25 of 33")).toBeVisible();
+    await noSidewaysScroll(page);
+    // Phones get cards, not the wide table, and the count and pager each fit on one line.
+    await expect(page.getByRole("table")).toBeHidden();
+    const count = (await page.getByText("1-25 of 33").boundingBox())!;
+    expect(count.height).toBeLessThan(24);
+    for (const target of [page.getByLabel("Search employees"), page.getByRole("combobox", { name: "Show" }), page.getByRole("combobox", { name: "Sort by" }), page.getByRole("link", { name: "Add employee" }), page.getByRole("button", { name: "Next page" })]) {
+      expect((await target.boundingBox())!.height).toBeGreaterThanOrEqual(40);
+    }
+
+    await page.goto("/people/employees/new");
+    await noSidewaysScroll(page);
+    for (const label of ["Full name", "Work email", "Joining date", "Employee number", "Designation", "Department", "Phone (optional)"]) {
+      const box = (await page.getByLabel(label).boundingBox())!;
+      expect(box.height, label).toBeGreaterThanOrEqual(40);
+      expect(box.x + box.width, label).toBeLessThanOrEqual(320);
+    }
+    await page.getByRole("button", { name: "Add employee" }).click();
+    await expect(page.getByText("Name is required")).toBeVisible();
+    await noSidewaysScroll(page); // error messages do not push the page wider
   });
 });

@@ -56,7 +56,7 @@ test("with reduced motion the Apps tiles are there at once", async ({ page }, in
   await loginAs(page, readyEmail(info.project.name, "a"));
   await page.goto("/");
   await expect(page.getByRole("link", { name: /Hiring/ })).toBeVisible({ timeout: 1000 });
-  await expect(page.getByText("Coming soon")).toBeVisible();
+  await expect(page.getByRole("link", { name: /People/ })).toBeVisible();
 });
 
 test("avatar drawing code is not downloaded until the picker needs it", async ({ page }, info) => {

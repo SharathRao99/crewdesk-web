@@ -18,7 +18,7 @@ export async function loginAs(page: Page, email: string) {
   await page.getByLabel("Email").fill(email);
   await page.getByLabel("Password").fill(NEW_PASSWORD);
   await page.getByRole("button", { name: "Sign in" }).click();
-  await page.waitForURL(/\/hiring\/candidates/);
+  await page.waitForURL((url) => url.pathname !== "/login"); // the Apps screen (two modules), or straight into the only one
 }
 
 export async function noSidewaysScroll(page: Page) {
@@ -63,4 +63,24 @@ export async function makeRole(page: Page, name: string) {
             active_within_months: 12, min_language_share: 0.3, min_keyword_repos: 1, role_title: "PHP Developer", manifest_contains: [] },
   });
   expect(res.status(), await res.text()).toBe(201);
+}
+
+/** The company made just for People tests in this browser project, and its accounts (see scripts/seed_e2e.py). */
+// Company "p" is read by the list tests and never changed; company "q" is where tests add and edit people.
+export const peopleEmail = (project: string, who: "ready" | "recruiter" | "employee" = "ready", company: "p" | "q" = "p") =>
+  `${who}-${project}@e2e-${company}-${project}.test`;
+
+export async function loginToPeople(page: Page, project: string, who: "ready" | "recruiter" | "employee" = "ready", company: "p" | "q" = "p") {
+  await page.goto("/login");
+  await page.getByLabel("Email").fill(peopleEmail(project, who, company));
+  await page.getByLabel("Password").fill(NEW_PASSWORD);
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await page.waitForURL((url) => url.pathname !== "/login");
+}
+
+/** Create an employee through the signed-in session (the way the page does), for tests that need a fresh one. */
+export async function createEmployee(page: Page, data: Record<string, unknown>) {
+  const res = await page.request.post("/api/backend/people/employees", { data, headers: { Origin: new URL(page.url()).origin } });
+  expect(res.status(), await res.text()).toBe(201);
+  return (await res.json()) as { id: string; name: string; employee_no: string };
 }
