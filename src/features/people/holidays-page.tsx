@@ -11,6 +11,8 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { HolidayOut } from "@/lib/api/types";
+import { REVEAL, stagger } from "@/lib/reveal";
+import { cn } from "@/lib/utils";
 
 import { Field, ServerError } from "./fields";
 import { holidayFormSchema } from "./leave-schema";
@@ -53,9 +55,9 @@ export function HolidaysPage() {
             <p className="mt-1 text-sm text-muted-foreground">Add the days your company is closed so they are not counted as leave.</p>
           </div>
         ) : (
-          <ul className="divide-y rounded-xl border bg-card">
-            {list.data.map((h) => (
-              <li key={h.id} className="flex items-center justify-between gap-3 p-3 sm:p-4">
+          <ul className="divide-y rounded-xl border bg-card shadow-[0_1px_2px_oklch(0.25_0.06_277/0.06)]">
+            {list.data.map((h, i) => (
+              <li key={h.id} style={stagger(i)} className={cn(REVEAL, "flex items-center justify-between gap-3 p-3 sm:p-4")}>
                 <div className="min-w-0">
                   <div className="truncate font-medium">{h.name}</div>
                   <div className="text-sm text-muted-foreground">{format(parseISO(h.date), "EEEE, d MMMM")}</div>
@@ -98,7 +100,7 @@ function AddHoliday({ year }: { year: number }) {
     }
   };
   return (
-    <form onSubmit={submit} noValidate className="mt-4 rounded-xl border bg-card p-3 sm:p-4" aria-label="Add a holiday">
+    <form onSubmit={submit} noValidate className="mt-4 rounded-xl border bg-card shadow-[0_1px_2px_oklch(0.25_0.06_277/0.06)] p-3 sm:p-4" aria-label="Add a holiday">
       <ServerError message={errors.server ?? null} />
       <div className="mt-0 grid gap-3 sm:grid-cols-[11rem_1fr_auto] sm:items-start">
         <Field id="h-date" label="Date" error={errors.date}>

@@ -6,6 +6,8 @@ import { toast } from "sonner";
 
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { REVEAL, stagger } from "@/lib/reveal";
+import { cn } from "@/lib/utils";
 
 import { RequestSummaryBody, StatusPill, decisionLine } from "./requests-page";
 import { useCancelMyRequest, useMyRequests, useRouting } from "./request-queries";
@@ -48,10 +50,10 @@ export function MyRequestsPage() {
           </div>
         ) : (
           <ul className="space-y-3">
-            {rows.map((r) => (
-              <li key={r.id} className="rounded-xl border bg-card p-4">
+            {rows.map((r, i) => (
+              <li key={r.id} className={cn(REVEAL, "rounded-xl border bg-card shadow-[0_1px_2px_oklch(0.25_0.06_277/0.06)] p-4")} style={stagger(i)}>
                 <div className="flex flex-wrap items-start justify-between gap-2">
-                  <div className="text-xs text-muted-foreground">{r.kind === "leave" ? "Leave request" : "Change to last working day"} · sent {formatDate(r.created_at.slice(0, 10))}</div>
+                  <div className="text-xs text-muted-foreground">{r.kind === "leave" ? "Leave request" : r.kind === "wfh" ? "Work from home request" : "Change to last working day"} · sent {formatDate(r.created_at.slice(0, 10))}</div>
                   <StatusPill status={r.status} />
                 </div>
                 <div className="mt-2"><RequestSummaryBody r={r} /></div>

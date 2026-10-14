@@ -28,6 +28,7 @@ const toForm = (p: PolicyOut): PolicyFormValues => ({
   notice: { amount: String(p.notice_period.amount), unit: p.notice_period.unit as "months" | "days" },
   probation_notice: { amount: String(p.probation_notice_period.amount), unit: p.probation_notice_period.unit as "months" | "days" },
   prorate_new_joiners: p.prorate_new_joiners, manager_approval: p.manager_approval,
+  wfh_enabled: p.wfh_enabled, wfh_monthly_limit: String(p.wfh_monthly_limit),
 });
 
 /** The company's own rules (leave year, working week, probation, notice) and its leave types. Everything here is this company's only. */
@@ -60,6 +61,7 @@ function RulesForm({ policy }: { policy: PolicyOut }) {
           notice_period: { amount: Number(value.notice.amount), unit: value.notice.unit },
           probation_notice_period: { amount: Number(value.probation_notice.amount), unit: value.probation_notice.unit },
           prorate_new_joiners: value.prorate_new_joiners, manager_approval: value.manager_approval,
+          wfh_enabled: value.wfh_enabled, wfh_monthly_limit: Number(value.wfh_monthly_limit),
         });
         toast.success("Company rules saved");
       } catch (e) {
@@ -92,7 +94,7 @@ function RulesForm({ policy }: { policy: PolicyOut }) {
     <form onSubmit={(e) => { e.preventDefault(); e.stopPropagation(); form.handleSubmit(); }} noValidate className="space-y-6">
       <ServerError message={serverError} />
 
-      <section className="space-y-4 rounded-xl border bg-card p-4 sm:p-5" aria-labelledby="year-h">
+      <section className="space-y-4 rounded-xl border bg-card shadow-[0_1px_2px_oklch(0.25_0.06_277/0.06)] p-4 sm:p-5" aria-labelledby="year-h">
         <h2 id="year-h" className="font-medium">Leave year and working week</h2>
         <div className="grid gap-4 md:grid-cols-2">
           <form.Field name="year_start_month">
@@ -145,7 +147,7 @@ function RulesForm({ policy }: { policy: PolicyOut }) {
         </form.Field>
       </section>
 
-      <section className="space-y-4 rounded-xl border bg-card p-4 sm:p-5" aria-labelledby="prob-h">
+      <section className="space-y-4 rounded-xl border bg-card shadow-[0_1px_2px_oklch(0.25_0.06_277/0.06)] p-4 sm:p-5" aria-labelledby="prob-h">
         <h2 id="prob-h" className="font-medium">Probation and notice</h2>
         <div className="grid gap-4 md:grid-cols-2">
           <form.Field name="probation_months">
@@ -164,7 +166,7 @@ function RulesForm({ policy }: { policy: PolicyOut }) {
         </div>
       </section>
 
-      <section className="space-y-4 rounded-xl border bg-card p-4 sm:p-5" aria-labelledby="appr-h">
+      <section className="space-y-4 rounded-xl border bg-card shadow-[0_1px_2px_oklch(0.25_0.06_277/0.06)] p-4 sm:p-5" aria-labelledby="appr-h">
         <h2 id="appr-h" className="font-medium">Approving requests</h2>
         <form.Field name="manager_approval">
           {(field) => (
@@ -176,6 +178,31 @@ function RulesForm({ policy }: { policy: PolicyOut }) {
               <Switch id="manager-approval" checked={field.state.value} onCheckedChange={(v) => field.handleChange(Boolean(v))} aria-label="Managers can approve their team's requests" />
             </div>
           )}
+        </form.Field>
+      </section>
+
+      <section className="space-y-4 rounded-xl border bg-card shadow-[0_1px_2px_oklch(0.25_0.06_277/0.06)] p-4 sm:p-5" aria-labelledby="wfh-h">
+        <h2 id="wfh-h" className="font-medium">Work from home</h2>
+        <form.Field name="wfh_enabled">
+          {(field) => (
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <Label htmlFor="wfh-enabled">Employees can request work from home</Label>
+                <p className="mt-1 text-xs text-muted-foreground">Off: the feature is switched off for your company (what is already recorded stays visible). Requests are decided like leave: by the reporting manager or HR.</p>
+              </div>
+              <Switch id="wfh-enabled" checked={field.state.value} onCheckedChange={(v) => field.handleChange(Boolean(v))} aria-label="Employees can request work from home" />
+            </div>
+          )}
+        </form.Field>
+        <form.Field name="wfh_monthly_limit">
+          {(field) => {
+            const error = field.state.meta.isTouched ? firstError(field.state.meta.errors) : undefined;
+            return (
+              <Field id="wfh_monthly_limit" label="Most work from home days a person can have in a month" hint="0 means no limit. Going past it is for HR to approve, never a manager." error={error}>
+                <Input id="wfh_monthly_limit" inputMode="numeric" className="h-10 w-32" value={field.state.value} aria-invalid={Boolean(error)} onBlur={field.handleBlur} onChange={(e) => field.handleChange(e.target.value)} />
+              </Field>
+            );
+          }}
         </form.Field>
       </section>
 
@@ -209,7 +236,7 @@ function LeaveTypes({ types }: { types: LeaveTypeOut[] | undefined }) {
         <Button className="h-10 shrink-0" onClick={() => setEditing("new")}><Plus /> Add leave type</Button>
       </div>
       {!types ? <Skeleton className="h-40 w-full" /> : (
-        <ul className="divide-y rounded-xl border bg-card">
+        <ul className="divide-y rounded-xl border bg-card shadow-[0_1px_2px_oklch(0.25_0.06_277/0.06)]">
           {types.map((t) => (
             <li key={t.id} className={cn("flex flex-wrap items-center justify-between gap-3 p-3 sm:p-4", !t.active && "opacity-60")}>
               <div className="min-w-0">

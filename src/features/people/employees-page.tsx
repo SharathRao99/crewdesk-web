@@ -12,6 +12,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { PaginationBar } from "@/features/candidates/pagination-bar";
 import type { EmployeeOut } from "@/lib/api/types";
+import { REVEAL, stagger } from "@/lib/reveal";
 
 import { EmployeeAvatar } from "./employee-avatar";
 import { useEmployeeList } from "./queries";
@@ -158,8 +159,8 @@ function EmployeeTable({ rows }: { rows: EmployeeOut[] }) {
 function EmployeeCards({ rows }: { rows: EmployeeOut[] }) {
   return (
     <ul className="flex flex-col gap-3 md:hidden">
-      {rows.map((e) => (
-        <li key={e.id} className="rounded-lg border bg-card p-3">
+      {rows.map((e, i) => (
+        <li key={e.id} style={stagger(i)} className={`${REVEAL} rounded-lg border bg-card p-3`}>
           <div className="flex items-start justify-between gap-3">
             <Person e={e} />
             <StatusBadge status={e.status} />

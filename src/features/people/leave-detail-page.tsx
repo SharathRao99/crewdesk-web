@@ -65,7 +65,7 @@ function Detail({ leave }: { leave: LeaveOut }) {
       <Link href="/people/leave" className={buttonVariants({ variant: "ghost", className: "-ml-3 mb-2 h-9" })}><ArrowLeft /> Leave</Link>
       <div className="flex flex-wrap items-center gap-2">
         <h1 className="text-xl font-semibold">{leave.type_name}</h1>
-        {leave.status === "cancelled" ? <Badge variant="outline">Cancelled</Badge> : leave.over_balance ? <Badge variant="destructive">Over balance</Badge> : <Badge variant="secondary">Recorded</Badge>}
+        {leave.status === "cancelled" ? <Badge variant="outline">Cancelled</Badge> : leave.over_balance ? <Badge variant="destructive">Over balance</Badge> : <Badge variant="success">Recorded</Badge>}
       </div>
       <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-6 gap-y-1.5 text-sm">
         <dt className="text-muted-foreground">Employee</dt><dd><Link href={`/people/employees/${leave.employee_id}`} className="text-primary hover:underline">{leave.employee_name ?? "Former employee"}</Link></dd>

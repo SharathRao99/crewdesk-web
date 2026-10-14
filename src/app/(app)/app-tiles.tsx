@@ -10,7 +10,7 @@ import { MODULES, navFor, type ModuleId } from "@/modules/registry";
 
 const list = { hidden: {}, show: { transition: { staggerChildren: 0.07 } } };
 const item = { hidden: { opacity: 0, y: 12 }, show: { opacity: 1, y: 0, transition: { type: "spring" as const, stiffness: 380, damping: 30 } } };
-const base = "flex min-h-40 flex-col rounded-xl border bg-card p-5 text-left";
+const base = "flex min-h-40 flex-col rounded-xl border bg-card shadow-[0_1px_2px_oklch(0.25_0.06_277/0.06)] p-5 text-left";
 
 /** The tiles on the Apps screen. Takes module ids (icons are looked up here: a server component cannot pass components down). */
 export function AppTiles({ ids, role, canApprove }: { ids: ModuleId[]; role: string; canApprove: boolean }) {
@@ -41,7 +41,7 @@ export function AppTiles({ ids, role, canApprove }: { ids: ModuleId[]; role: str
           <m.li key={id} variants={item}>
             {status === "ready" ? (
               <m.div whileHover={{ y: -3 }} whileTap={{ scale: 0.98 }} transition={{ type: "spring", stiffness: 400, damping: 25 }}>
-                <Link href={home} className={cn(base, "transition-colors hover:bg-muted/50 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none")}>
+                <Link href={home} className={cn(base, "transition-[background-color,box-shadow,border-color] hover:border-primary/40 hover:bg-accent/40 hover:shadow-md focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none")}>
                   {body}
                 </Link>
               </m.div>

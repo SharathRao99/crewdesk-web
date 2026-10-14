@@ -22,7 +22,7 @@ export function CandidatesPage() {
   const roles = useRoles();
   const update = useUpdateCandidate();
 
-  const role = f.role ?? roles.data?.[0]?.name ?? null;
+  const role = f.role ?? (roles.data?.find((r) => r.candidates > 0) ?? roles.data?.[0])?.name ?? null;
   const params: ListParams | null = role ? { role, q: f.q, status: f.status, min: f.min, email: f.email, phone: f.phone, linkedin: f.linkedin, portfolio: f.portfolio, loc: f.loc, sort: f.sort, order: f.order, page: f.page, answered: f.answered, budget: f.budget } : null;
   const list = useCandidateList(params);
   const facets = useFacets(role);

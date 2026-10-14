@@ -1035,6 +1035,60 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/people/me/wfh": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * My Wfh
+         * @description The employee's own month: days used against the company's limit, and each record.
+         */
+        get: operations["my_wfh_people_me_wfh_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/people/me/wfh-requests/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Preview My Wfh Request */
+        post: operations["preview_my_wfh_request_people_me_wfh_requests_preview_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/people/me/wfh-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Request Wfh */
+        post: operations["request_wfh_people_me_wfh_requests_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/people/requests/summary": {
         parameters: {
             query?: never;
@@ -1114,6 +1168,75 @@ export interface paths {
         put?: never;
         /** Reject */
         post: operations["reject_people_requests__request_id__reject_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/people/wfh/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Month Summary */
+        get: operations["month_summary_people_wfh_summary_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/people/wfh": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Wfh */
+        get: operations["list_wfh_people_wfh_get"];
+        put?: never;
+        /** Record */
+        post: operations["record_people_wfh_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/people/wfh/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Preview */
+        post: operations["preview_people_wfh_preview_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/people/wfh/{record_id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel */
+        post: operations["cancel_people_wfh__record_id__cancel_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2091,6 +2214,16 @@ export interface components {
              * @default true
              */
             manager_approval: boolean;
+            /**
+             * Wfh Enabled
+             * @default true
+             */
+            wfh_enabled: boolean;
+            /**
+             * Wfh Monthly Limit
+             * @default 0
+             */
+            wfh_monthly_limit: number;
             /** Updated At */
             updated_at?: string | null;
         };
@@ -2111,6 +2244,10 @@ export interface components {
             prorate_new_joiners?: boolean | null;
             /** Manager Approval */
             manager_approval?: boolean | null;
+            /** Wfh Enabled */
+            wfh_enabled?: boolean | null;
+            /** Wfh Monthly Limit */
+            wfh_monthly_limit?: number | null;
         };
         /** PreviewIn */
         PreviewIn: {
@@ -2278,6 +2415,8 @@ export interface components {
             leave?: components["schemas"]["RequestLeaveOut"] | null;
             notice?: components["schemas"]["RequestNoticeOut"] | null;
             balance?: components["schemas"]["RequestBalanceOut"] | null;
+            wfh?: components["schemas"]["RequestWfhOut"] | null;
+            wfh_check?: components["schemas"]["WfhPreviewOut"] | null;
             /** Decided By Name */
             decided_by_name?: string | null;
             /** Decided By Kind */
@@ -2298,6 +2437,17 @@ export interface components {
             pending: number;
             /** Can Approve */
             can_approve: boolean;
+        };
+        /** RequestWfhOut */
+        RequestWfhOut: {
+            /** Start Date */
+            start_date: string;
+            /** End Date */
+            end_date: string;
+            /** Day Part */
+            day_part: string;
+            /** Days */
+            days: number;
         };
         /** RoleDefinition */
         RoleDefinition: {
@@ -2616,6 +2766,212 @@ export interface components {
             input?: unknown;
             /** Context */
             ctx?: Record<string, never>;
+        };
+        /** WfhCancelIn */
+        WfhCancelIn: {
+            /** Reason */
+            reason?: string | null;
+        };
+        /** WfhDay */
+        WfhDay: {
+            /** Date */
+            date: string;
+            /** People */
+            people: components["schemas"]["WfhDayPerson"][];
+        };
+        /** WfhDayPerson */
+        WfhDayPerson: {
+            /** Employee Id */
+            employee_id: string;
+            /** Name */
+            name: string;
+            /** Part */
+            part: string;
+        };
+        /** WfhList */
+        WfhList: {
+            /** Items */
+            items: components["schemas"]["WfhOut"][];
+            /** Total */
+            total: number;
+            /** Page */
+            page: number;
+            /** Page Size */
+            page_size: number;
+        };
+        /**
+         * WfhMine
+         * @description An employee's own month: the days used against the limit, and the records.
+         */
+        WfhMine: {
+            /** Month */
+            month: string;
+            /** Label */
+            label: string;
+            /** Used */
+            used: number;
+            /** Limit */
+            limit: number;
+            /** Enabled */
+            enabled: boolean;
+            /** Items */
+            items: components["schemas"]["WfhOut"][];
+        };
+        /** WfhMonthEffect */
+        WfhMonthEffect: {
+            /** Month */
+            month: string;
+            /** Label */
+            label: string;
+            /** Days */
+            days: number;
+            /** Used Before */
+            used_before: number;
+            /** Limit */
+            limit: number;
+            /** Over */
+            over: boolean;
+        };
+        /** WfhOut */
+        WfhOut: {
+            /** Id */
+            id: string;
+            /** Employee Id */
+            employee_id: string;
+            /** Employee Name */
+            employee_name?: string | null;
+            /** Start Date */
+            start_date: string;
+            /** End Date */
+            end_date: string;
+            /** Day Part */
+            day_part: string;
+            /** Days */
+            days: number;
+            /** Reason */
+            reason?: string | null;
+            /** Note */
+            note?: string | null;
+            /** Approved By Name */
+            approved_by_name?: string | null;
+            /** Over Limit */
+            over_limit: boolean;
+            /** Status */
+            status: string;
+            /** Created At */
+            created_at: string;
+        };
+        /** WfhPerson */
+        WfhPerson: {
+            /** Employee Id */
+            employee_id: string;
+            /** Name */
+            name: string;
+            /** Days */
+            days: number;
+        };
+        /** WfhPreviewIn */
+        WfhPreviewIn: {
+            /** Start Date */
+            start_date: string;
+            /** End Date */
+            end_date?: string | null;
+            /**
+             * Day Part
+             * @default full
+             */
+            day_part: string;
+            /** Employee Id */
+            employee_id: string;
+        };
+        /** WfhPreviewOut */
+        WfhPreviewOut: {
+            /** Days */
+            days: number;
+            /** Skipped Weekend */
+            skipped_weekend: number;
+            /** Skipped Holidays */
+            skipped_holidays: components["schemas"]["SkippedHoliday"][];
+            /** Months */
+            months: components["schemas"]["WfhMonthEffect"][];
+            /** Over Limit */
+            over_limit: boolean;
+            /** Conflict */
+            conflict?: string | null;
+            /**
+             * Enabled
+             * @default true
+             */
+            enabled: boolean;
+        };
+        /**
+         * WfhRecordIn
+         * @description HR records work from home directly, without a request.
+         */
+        WfhRecordIn: {
+            /** Employee Id */
+            employee_id: string;
+            /** Start Date */
+            start_date: string;
+            /** End Date */
+            end_date?: string | null;
+            /**
+             * Day Part
+             * @default full
+             */
+            day_part: string;
+            /** Reason */
+            reason?: string | null;
+            /** Note */
+            note?: string | null;
+            /** Approved By Id */
+            approved_by_id?: string | null;
+            /**
+             * Allow Over Limit
+             * @default false
+             */
+            allow_over_limit: boolean;
+        };
+        /** WfhRequestIn */
+        WfhRequestIn: {
+            /** Start Date */
+            start_date: string;
+            /** End Date */
+            end_date?: string | null;
+            /**
+             * Day Part
+             * @default full
+             */
+            day_part: string;
+            /** Reason */
+            reason?: string | null;
+        };
+        /** WfhSelfPreviewIn */
+        WfhSelfPreviewIn: {
+            /** Start Date */
+            start_date: string;
+            /** End Date */
+            end_date?: string | null;
+            /**
+             * Day Part
+             * @default full
+             */
+            day_part: string;
+        };
+        /** WfhSummary */
+        WfhSummary: {
+            /** Month */
+            month: string;
+            /** Label */
+            label: string;
+            /** Limit */
+            limit: number;
+            /** Total Days */
+            total_days: number;
+            /** People */
+            people: components["schemas"]["WfhPerson"][];
+            /** Days */
+            days: components["schemas"]["WfhDay"][];
         };
         /** YearEffect */
         YearEffect: {
@@ -5583,6 +5939,118 @@ export interface operations {
             };
         };
     };
+    my_wfh_people_me_wfh_get: {
+        parameters: {
+            query?: {
+                month?: string;
+            };
+            header?: {
+                "x-tenant"?: string | null;
+                "x-user-id"?: string | null;
+                "x-session-version"?: string | null;
+                "x-service-key"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WfhMine"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    preview_my_wfh_request_people_me_wfh_requests_preview_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-tenant"?: string | null;
+                "x-user-id"?: string | null;
+                "x-session-version"?: string | null;
+                "x-service-key"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WfhSelfPreviewIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WfhPreviewOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    request_wfh_people_me_wfh_requests_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-tenant"?: string | null;
+                "x-user-id"?: string | null;
+                "x-session-version"?: string | null;
+                "x-service-key"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WfhRequestIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequestOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     summary_people_requests_summary_get: {
         parameters: {
             query?: never;
@@ -5758,6 +6226,198 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RequestOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    month_summary_people_wfh_summary_get: {
+        parameters: {
+            query?: {
+                month?: string;
+            };
+            header?: {
+                "x-tenant"?: string | null;
+                "x-user-id"?: string | null;
+                "x-session-version"?: string | null;
+                "x-service-key"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WfhSummary"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_wfh_people_wfh_get: {
+        parameters: {
+            query?: {
+                employee_id?: string;
+                month?: string;
+                status?: string;
+                page?: number;
+                page_size?: number;
+            };
+            header?: {
+                "x-tenant"?: string | null;
+                "x-user-id"?: string | null;
+                "x-session-version"?: string | null;
+                "x-service-key"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WfhList"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    record_people_wfh_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-tenant"?: string | null;
+                "x-user-id"?: string | null;
+                "x-session-version"?: string | null;
+                "x-service-key"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WfhRecordIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WfhOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    preview_people_wfh_preview_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-tenant"?: string | null;
+                "x-user-id"?: string | null;
+                "x-session-version"?: string | null;
+                "x-service-key"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WfhPreviewIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WfhPreviewOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    cancel_people_wfh__record_id__cancel_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-tenant"?: string | null;
+                "x-user-id"?: string | null;
+                "x-session-version"?: string | null;
+                "x-service-key"?: string | null;
+            };
+            path: {
+                record_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WfhCancelIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WfhOut"];
                 };
             };
             /** @description Validation Error */

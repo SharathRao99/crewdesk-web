@@ -5,7 +5,11 @@ import Link from "next/link";
 import { useState } from "react";
 import { toast } from "sonner";
 
+import { AnimatedNumber } from "@/components/animated-number";
 import { Badge } from "@/components/ui/badge";
+import { Meter as Meter2 } from "@/components/ui/meter";
+import { toneForRemaining } from "@/lib/meter";
+import { REVEAL, stagger } from "@/lib/reveal";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -31,24 +35,24 @@ export function EmployeePanels({ employee }: { employee: EmployeeOut }) {
   );
 }
 
-const card = "rounded-xl border bg-card p-4 sm:p-5";
+const card = "rounded-xl border bg-card shadow-[0_1px_2px_oklch(0.25_0.06_277/0.06)] p-4 sm:p-5";
 
 // ---------- balances ----------
 
 export function Meter({ row }: { row: BalanceRow }) {
   if (row.entitlement == null || row.remaining == null) {
-    return <p className="text-sm text-muted-foreground">{dayNum(row.used)} used · no limit</p>;
+    return <p className="text-sm text-muted-foreground"><AnimatedNumber value={row.used} format={dayNum} /> used · no limit</p>;
   }
   const total = row.entitlement + row.carried_in + row.adjusted;
-  const pct = total > 0 ? Math.min(100, Math.max(0, (row.used / total) * 100)) : 100;
-  const over = row.remaining < 0;
+  const tone = toneForRemaining(row.remaining, total);
+  const over = tone === "over";
+  // The bar shows what is left, like a battery: full at the start of the year, shrinking as days are used, amber when
+  // a quarter is left, and red once overdrawn.
   return (
     <div>
-      <div className="h-2 overflow-hidden rounded-full bg-muted" role="img" aria-label={`${dayNum(row.used)} of ${dayNum(total)} days used`}>
-        <div className={cn("h-full rounded-full transition-[width] duration-500", over ? "bg-destructive" : "bg-primary")} style={{ width: `${over ? 100 : pct}%` }} />
-      </div>
-      <p className={cn("mt-1 text-sm", over ? "text-destructive" : "text-muted-foreground")}>
-        <b className="text-foreground">{dayNum(row.remaining)}</b> left of {dayNum(total)}
+      <Meter2 value={over ? 1 : total > 0 ? row.remaining / total : 0} tone={tone} label={`${dayNum(row.remaining)} of ${dayNum(total)} days left`} />
+      <p className={cn("mt-1.5 text-sm", over ? "text-destructive" : tone === "warn" ? "text-amber-700 dark:text-amber-400" : "text-muted-foreground")}>
+        <b className="text-foreground"><AnimatedNumber value={row.remaining} format={dayNum} /></b> left of {dayNum(total)}
         {(row.carried_in !== 0 || row.adjusted !== 0) && <span className="text-xs"> ({dayNum(row.entitlement)} + {dayNum(row.carried_in)} carried{row.adjusted !== 0 ? ` ${row.adjusted > 0 ? "+" : ""}${dayNum(row.adjusted)} adjusted` : ""})</span>}
       </p>
     </div>
@@ -78,8 +82,8 @@ function BalancesCard({ employee }: { employee: EmployeeOut }) {
         <div className="mt-3 grid gap-3 sm:grid-cols-2"><Skeleton className="h-14" /><Skeleton className="h-14" /></div>
       ) : (
         <ul className="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {data.types.map((row) => (
-            <li key={row.type_id} className={cn(!row.active && "opacity-60")}>
+          {data.types.map((row, i) => (
+            <li key={row.type_id} className={cn(REVEAL, !row.active && "opacity-60")} style={stagger(i)}>
               <div className="mb-1 flex items-center gap-2 text-sm font-medium">{row.name}{!row.paid && <Badge variant="secondary">Unpaid</Badge>}</div>
               <Meter row={row} />
             </li>
@@ -89,6 +93,7 @@ function BalancesCard({ employee }: { employee: EmployeeOut }) {
       <div className="mt-4 flex flex-wrap gap-2">
         {employee.status === "active" && <Link href={`/people/leave/new?employee=${employee.id}`} className={buttonVariants({ className: "h-10" })}><Plus /> Record leave</Link>}
         <Link href={`/people/leave?employee_id=${employee.id}`} className={buttonVariants({ variant: "outline", className: "h-10" })}>See their leave</Link>
+        <Link href={`/people/wfh?view=records&employee_id=${employee.id}`} className={buttonVariants({ variant: "outline", className: "h-10" })}>Their work from home</Link>
         <Button variant="outline" className="h-10" onClick={() => setAdjusting(true)}>Adjust balance</Button>
       </div>
       {adjusting && data && <AdjustDialog employee={employee} rows={data.types} defaultYear={data.year} onClose={() => setAdjusting(false)} />}
@@ -146,10 +151,10 @@ function AdjustDialog({ employee, rows, defaultYear, onClose }: { employee: Empl
 
 // ---------- probation ----------
 
-const PROBATION_LABEL: Record<string, { text: string; variant: "secondary" | "outline" | "destructive" }> = {
-  on_probation: { text: "On probation", variant: "secondary" },
-  review_due: { text: "Review due", variant: "destructive" },
-  confirmed: { text: "Confirmed", variant: "outline" },
+const PROBATION_LABEL: Record<string, { text: string; variant: "info" | "success" | "warning" }> = {
+  on_probation: { text: "On probation", variant: "info" },
+  review_due: { text: "Review due", variant: "warning" },
+  confirmed: { text: "Confirmed", variant: "success" },
 };
 
 function ProbationCard({ employee }: { employee: EmployeeOut }) {
@@ -262,7 +267,7 @@ function NoticeCard({ employee }: { employee: EmployeeOut }) {
     <section className={card} aria-labelledby="notice-h">
       <div className="flex items-center justify-between gap-2">
         <h2 id="notice-h" className="font-medium">Notice period</h2>
-        {n && <Badge variant="secondary">Serving notice</Badge>}
+        {n && <Badge variant="warning">Serving notice</Badge>}
       </div>
       {!n ? (
         <>
@@ -401,10 +406,10 @@ function WithdrawDialog({ employee, onClose }: { employee: EmployeeOut; onClose:
 
 // ---------- login ----------
 
-const LOGIN_TEXT: Record<string, { label: string; variant: "secondary" | "outline" | "destructive"; help: string }> = {
+const LOGIN_TEXT: Record<string, { label: string; variant: "warning" | "success" | "outline" | "destructive"; help: string }> = {
   none: { label: "No login", variant: "outline", help: "They cannot sign in yet. Create a link and send it to them yourself (there is no email): they open it and choose a password." },
-  invited: { label: "Waiting", variant: "secondary", help: "A link was created but not used yet. A new link replaces the old one." },
-  active: { label: "Can sign in", variant: "secondary", help: "They sign in with their work email. If they forget their password, create a new link: it resets it." },
+  invited: { label: "Waiting", variant: "warning", help: "A link was created but not used yet. A new link replaces the old one." },
+  active: { label: "Can sign in", variant: "success", help: "They sign in with their work email. If they forget their password, create a new link: it resets it." },
   disabled: { label: "Switched off", variant: "destructive", help: "They cannot sign in. Creating a new link turns the login back on." },
 };
 

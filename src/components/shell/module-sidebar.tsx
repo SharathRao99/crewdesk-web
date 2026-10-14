@@ -1,6 +1,7 @@
 "use client";
 
 import { LayoutGrid } from "lucide-react";
+import * as m from "motion/react-m";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -23,7 +24,12 @@ function ActiveRunsBadge() {
 /** Number of requests waiting for a decision, shown on the requests link for the people who decide them. */
 function PendingRequestsBadge() {
   const pending = useRequestSummary().data?.pending ?? 0;
-  return pending > 0 ? <SidebarMenuBadge aria-label={`${pending} waiting`}>{pending}</SidebarMenuBadge> : null;
+  // The number pops each time it changes, so a new request does not go unnoticed.
+  return pending > 0 ? (
+    <SidebarMenuBadge aria-label={`${pending} waiting`}>
+      <m.span key={pending} initial={{ scale: 1.7 }} animate={{ scale: 1 }} transition={{ type: "spring", stiffness: 500, damping: 16 }} className="inline-block">{pending}</m.span>
+    </SidebarMenuBadge>
+  ) : null;
 }
 
 /** The left menu of one module, built from the module registry. */

@@ -56,7 +56,7 @@ export function JobDetailPage({ id }: { id: string }) {
       </section>
 
       <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        {[["Kept", job.kept], ["Not mainly the skill", job.not_primary], ["Outside the places", job.dropped], ["Skipped", job.errors]].map(([label, value]) => (
+        {[["Kept", job.kept], ["Not mainly the skill", job.not_primary], ["Outside the places", job.dropped], ["Skipped", job.errors]].filter(([, value]) => Number(value) > 0).map(([label, value]) => (
           <div key={label as string} className="rounded-lg border p-3">
             <dt className="text-xs text-muted-foreground">{label}</dt>
             <dd className="text-xl font-semibold tabular-nums">{value}</dd>

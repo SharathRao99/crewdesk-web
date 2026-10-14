@@ -22,7 +22,7 @@ test("a new company starts with the standard rules and leave types (no casual le
   await expect(page.getByText("Planned leave")).toBeVisible();
   await expect(page.getByText("18 days a year")).toBeVisible();
   await expect(page.getByText("12 days a year")).toBeVisible();
-  await expect(page.getByText("No limit")).toBeVisible();
+  await expect(page.getByText("No limit", { exact: true })).toBeVisible();
   await expect(page.getByText("Casual")).toHaveCount(0);
   await noSidewaysScroll(page);
 });

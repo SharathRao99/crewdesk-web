@@ -23,6 +23,10 @@ export const peopleKeys = {
   requestsList: (status: string, page: number) => ["people", "requests", "list", status, page] as const,
   myRequests: (status: string) => ["people", "me", "requests", status] as const,
   routing: ["people", "me", "routing"] as const,
+  // work from home
+  wfhSummary: (month: string) => ["people", "wfh", "summary", month] as const,
+  wfhList: (month: string, employeeId: string, page: number) => ["people", "wfh", "list", month, employeeId, page] as const,
+  wfhMine: (month: string) => ["people", "me", "wfh", month] as const,
   // an employee's own view of themselves
   me: ["people", "me"] as const,
   meBalances: (year: number | null) => ["people", "me", "balances", year] as const,

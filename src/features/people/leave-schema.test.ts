@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
-  adjustmentFormSchema, noticeRequestSchema, rejectSchema, requestFormSchema, daysText, dayNum, holidayFormSchema, leaveFormSchema, leaveListQuery, leaveTypeFormSchema, noticeAdjustSchema,
+  adjustmentFormSchema, monthSchema, noticeRequestSchema, rejectSchema, requestFormSchema, shiftMonth, thisMonth, wfhRecordSchema, wfhRequestSchema, daysText, dayNum, holidayFormSchema, leaveFormSchema, leaveListQuery, leaveTypeFormSchema, noticeAdjustSchema,
   parseLeaveListParams, policyFormSchema, probationExtendSchema,
 } from "./leave-schema";
 
@@ -34,7 +34,7 @@ describe("leave form", () => {
 });
 
 describe("company rules form", () => {
-  const ok = { year_start_month: "4", weekend_days: [5, 6], probation_months: "6", notice: { amount: "2", unit: "months" as const }, probation_notice: { amount: "7", unit: "days" as const }, prorate_new_joiners: false, manager_approval: true };
+  const ok = { year_start_month: "4", weekend_days: [5, 6], probation_months: "6", notice: { amount: "2", unit: "months" as const }, probation_notice: { amount: "7", unit: "days" as const }, prorate_new_joiners: false, manager_approval: true, wfh_enabled: true, wfh_monthly_limit: "0" };
   it("accepts good values", () => expect(policyFormSchema.safeParse(ok).success).toBe(true));
   it.each([
     { year_start_month: "13" },
@@ -86,6 +86,30 @@ describe("requests", () => {
     expect(rejectSchema.safeParse({ note: "Release week" }).success).toBe(true);
     expect(noticeRequestSchema.safeParse({ last_working_day: "2026-12-01", reason: "ab" }).success).toBe(false);
     expect(noticeRequestSchema.safeParse({ last_working_day: "2026-12-01", reason: "Handover" }).success).toBe(true);
+  });
+});
+
+describe("work from home", () => {
+  const ok = { start_date: "2027-03-01", end_date: "", day_part: "full" as const, reason: "" };
+  it("checks a request like a leave request, without a leave type", () => {
+    expect(wfhRequestSchema.safeParse(ok).success).toBe(true);
+    for (const bad of [{ start_date: "" }, { start_date: "2027-02-30" }, { end_date: "2027-02-01" }, { day_part: "first_half", end_date: "2027-03-03" }, { reason: "x".repeat(301) }]) {
+      expect(wfhRequestSchema.safeParse({ ...ok, ...bad }).success, JSON.stringify(bad)).toBe(false);
+    }
+  });
+  it("checks HR's direct record, which needs an employee", () => {
+    const rec = { ...ok, employee_id: "a".repeat(24), note: "", approved_by_id: "", allow_over_limit: false };
+    expect(wfhRecordSchema.safeParse(rec).success).toBe(true);
+    expect(wfhRecordSchema.safeParse({ ...rec, employee_id: "" }).success).toBe(false);
+    expect(wfhRecordSchema.safeParse({ ...rec, note: "x".repeat(501) }).success).toBe(false);
+  });
+  it("reads and moves months", () => {
+    expect(monthSchema.safeParse("2027-03").success).toBe(true);
+    for (const bad of ["2027-13", "2027-3", "March", "27-03", ""]) expect(monthSchema.safeParse(bad).success, bad).toBe(false);
+    expect(shiftMonth("2027-03", 1)).toBe("2027-04");
+    expect(shiftMonth("2027-12", 1)).toBe("2028-01");
+    expect(shiftMonth("2027-01", -1)).toBe("2026-12");
+    expect(thisMonth()).toMatch(/^\d{4}-\d{2}$/);
   });
 });
 

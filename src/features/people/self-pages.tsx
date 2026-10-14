@@ -13,6 +13,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
+import { REVEAL, stagger } from "@/lib/reveal";
 import { PaginationBar } from "@/features/candidates/pagination-bar";
 import type { EmployeeOut, LeaveOut } from "@/lib/api/types";
 
@@ -26,19 +27,19 @@ import { useMyBalances, useMyHolidays, useMyLeave, useMyPolicy, useMyProfile } f
 import { formatDate } from "./ui-bits";
 import { currentYear } from "./years";
 
-const card = "rounded-xl border bg-card p-4 sm:p-5";
+const card = "rounded-xl border bg-card shadow-[0_1px_2px_oklch(0.25_0.06_277/0.06)] p-4 sm:p-5";
 
 function LeaveRows({ rows }: { rows: LeaveOut[] }) {
   return (
-    <ul className="divide-y rounded-xl border bg-card">
-      {rows.map((r) => (
-        <li key={r.id} className={`flex flex-wrap items-center justify-between gap-2 p-3 sm:p-4 ${r.status === "cancelled" ? "opacity-60" : ""}`}>
+    <ul className="divide-y rounded-xl border bg-card shadow-[0_1px_2px_oklch(0.25_0.06_277/0.06)]">
+      {rows.map((r, i) => (
+        <li key={r.id} style={stagger(i)} className={`${REVEAL} flex flex-wrap items-center justify-between gap-2 p-3 sm:p-4 ${r.status === "cancelled" ? "opacity-60" : ""}`}>
           <div className="min-w-0">
             <div className="font-medium">{r.type_name} <span className="font-normal text-muted-foreground">· {dayNum(r.days)} {r.days === 1 ? "day" : "days"}</span></div>
             <div className="text-sm text-muted-foreground">{dateSpan(r)}</div>
             {r.approved_by_name && <div className="text-xs text-muted-foreground">Approved by {r.approved_by_name}</div>}
           </div>
-          {r.status === "cancelled" ? <Badge variant="outline" className="text-muted-foreground">Cancelled</Badge> : r.over_balance ? <Badge variant="destructive">Over balance</Badge> : <Badge variant="secondary">Recorded</Badge>}
+          {r.status === "cancelled" ? <Badge variant="outline" className="text-muted-foreground">Cancelled</Badge> : r.over_balance ? <Badge variant="destructive">Over balance</Badge> : <Badge variant="success">Recorded</Badge>}
         </li>
       ))}
     </ul>
@@ -61,6 +62,7 @@ export function MyOverviewPage() {
   const [year, setYear] = useState<number | null>(null);
   const balances = useMyBalances(year);
   const recent = useMyLeave(1, "recorded");
+  const policyForButton = useMyPolicy();
   const e = profile.data;
   const b = balances.data;
   return (
@@ -77,10 +79,11 @@ export function MyOverviewPage() {
 
       <div className="flex flex-wrap gap-2">
         <Link href="/people/me/requests/new" className={buttonVariants({ className: "h-10" })}>Request leave</Link>
+        {policyForButton.data?.wfh_enabled && <Link href="/people/me/wfh/new" className={buttonVariants({ variant: "outline", className: "h-10" })}>Request work from home</Link>}
         <Link href="/people/me/requests" className={buttonVariants({ variant: "outline", className: "h-10" })}>My requests</Link>
       </div>
 
-      <section className={card} aria-labelledby="my-bal">
+      <section className={`${card} ${REVEAL}`} style={stagger(1)} aria-labelledby="my-bal">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 id="my-bal" className="font-medium">My leave balance</h2>
           <div className="flex items-center gap-1">
@@ -106,7 +109,7 @@ export function MyOverviewPage() {
 
       {e && <MyStatus employee={e} />}
 
-      <section aria-labelledby="my-recent">
+      <section className={REVEAL} style={stagger(3)} aria-labelledby="my-recent">
         <div className="mb-2 flex items-center justify-between gap-2">
           <h2 id="my-recent" className="font-medium">Recent leave</h2>
           <Link href="/people/me/leave" className={buttonVariants({ variant: "ghost", className: "h-10" })}>See all</Link>
@@ -126,11 +129,11 @@ function MyStatus({ employee }: { employee: EmployeeOut }) {
   const n = employee.notice;
   const period = (x: { amount: number; unit: string }) => `${x.amount} ${x.unit === "months" ? (x.amount === 1 ? "month" : "months") : x.amount === 1 ? "day" : "days"}`;
   return (
-    <div className="grid gap-4 sm:grid-cols-2">
+    <div className={`${REVEAL} grid gap-4 sm:grid-cols-2`} style={stagger(2)}>
       <section className={card} aria-labelledby="my-prob">
         <div className="flex items-center justify-between gap-2">
           <h2 id="my-prob" className="font-medium">Probation</h2>
-          <Badge variant={p.status === "confirmed" ? "outline" : "secondary"}>{p.status === "confirmed" ? "Confirmed" : p.status === "review_due" ? "Review pending" : "On probation"}</Badge>
+          <Badge variant={p.status === "confirmed" ? "success" : p.status === "review_due" ? "warning" : "info"}>{p.status === "confirmed" ? "Confirmed" : p.status === "review_due" ? "Review pending" : "On probation"}</Badge>
         </div>
         <p className="mt-2 text-sm text-muted-foreground">
           {p.status === "confirmed" ? (p.confirmed_on ? `Confirmed on ${formatDate(p.confirmed_on)}.` : "You are confirmed.") : p.status === "review_due" ? `Probation ended on ${formatDate(p.end_date)}. HR will confirm you soon.` : `Ends on ${formatDate(p.end_date)}.`}
@@ -140,7 +143,7 @@ function MyStatus({ employee }: { employee: EmployeeOut }) {
       <section className={card} aria-labelledby="my-notice">
         <div className="flex items-center justify-between gap-2">
           <h2 id="my-notice" className="font-medium">Notice period</h2>
-          {n && <Badge variant="secondary">Serving notice</Badge>}
+          {n && <Badge variant="warning">Serving notice</Badge>}
         </div>
         {n ? (
           <>
@@ -209,9 +212,9 @@ export function MyHolidaysPage() {
             <p className="mt-2 font-medium">No holidays listed for {year}</p>
           </div>
         ) : (
-          <ul className="divide-y rounded-xl border bg-card">
+          <ul className="divide-y rounded-xl border bg-card shadow-[0_1px_2px_oklch(0.25_0.06_277/0.06)]">
             {list.data.map((h) => (
-              <li key={h.id} className="p-3 sm:p-4">
+              <li key={h.id} style={stagger(0)} className={`${REVEAL} p-3 sm:p-4`}>
                 <div className="font-medium">{h.name}</div>
                 <div className="text-sm text-muted-foreground">{format(parseISO(h.date), "EEEE, d MMMM")}</div>
               </li>

@@ -12,6 +12,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { PaginationBar } from "@/features/candidates/pagination-bar";
 import type { LeaveOut } from "@/lib/api/types";
+import { REVEAL, stagger } from "@/lib/reveal";
 
 import { EmployeePicker } from "./employee-picker";
 import { LEAVE_PAGE_SIZE, dayNum, type LeaveListParams } from "./leave-schema";
@@ -34,7 +35,7 @@ export const dateSpan = (r: Pick<LeaveOut, "start_date" | "end_date" | "day_part
 
 function StatusPill({ status, over }: { status: string; over?: boolean }) {
   if (status === "cancelled") return <Badge variant="outline" className="text-muted-foreground">Cancelled</Badge>;
-  return over ? <Badge variant="destructive">Over balance</Badge> : <Badge variant="secondary">Recorded</Badge>;
+  return over ? <Badge variant="destructive">Over balance</Badge> : <Badge variant="success">Recorded</Badge>;
 }
 
 export function LeavePage() {
@@ -122,8 +123,8 @@ export function LeavePage() {
               </Table>
             </div>
             <ul className="flex flex-col gap-3 md:hidden">
-              {rows.map((r) => (
-                <li key={r.id} className={`rounded-lg border bg-card p-3 ${r.status === "cancelled" ? "opacity-60" : ""}`}>
+              {rows.map((r, i) => (
+                <li key={r.id} style={stagger(i)} className={`${REVEAL} rounded-lg border bg-card p-3 ${r.status === "cancelled" ? "opacity-60" : ""}`}>
                   <div className="flex items-start justify-between gap-3">
                     <Link href={`/people/leave/${r.id}`} className="min-w-0 truncate font-medium text-primary">{r.employee_name ?? "Former employee"}</Link>
                     <StatusPill status={r.status} over={r.over_balance} />

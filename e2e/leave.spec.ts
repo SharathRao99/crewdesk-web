@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-import { addDays, createEmployee, leaveTypeId, loginToPeople, mondayOfWeek, recordLeave } from "./helpers";
+import { addDays, createEmployee, fillStable, gotoReady, leaveTypeId, loginToPeople, mondayOfWeek, recordLeave } from "./helpers";
 
 // Company "e2e-q-<project>" starts with default rules and is never reconfigured, so every test here works on a fresh
 // employee and a week of its own (weeks 0..9 of March next year), and nothing collides when tests run side by side.
@@ -19,13 +19,13 @@ async function toNextLeaveYear(page: Page) {
 const counts = (page: Page) => page.getByRole("region", { name: "What this leave counts as" });
 
 async function fillForm(page: Page, o: { employee: string; type: string; start: string; end?: string }) {
-  await page.goto("/people/leave/new");
+  await gotoReady(page, "/people/leave/new");
   await page.getByRole("combobox", { name: "Employee" }).fill(o.employee);
   await page.getByRole("option", { name: new RegExp(o.employee) }).click();
   await page.getByRole("combobox", { name: "Leave type" }).click();
   await page.getByRole("option", { name: new RegExp(o.type) }).click();
-  await page.getByLabel("First day").fill(o.start);
-  if (o.end) await page.getByLabel(/Last day/).fill(o.end);
+  await fillStable(page.getByLabel("First day"), o.start);
+  if (o.end) await fillStable(page.getByLabel(/Last day/), o.end);
 }
 
 test("recording leave works out the days: weekends are not counted", async ({ page }, info) => {

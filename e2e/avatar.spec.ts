@@ -43,7 +43,7 @@ test("save stays off until something changed, and shuffle draws new faces", asyn
 });
 
 test("the server refuses an avatar that is not on the list", async ({ page }, info) => {
-  await loginAs(page, readyEmail(info.project.name, "a"));
+  await loginAs(page, readyEmail(info.project.name, "b")); // its own account: the picker test changes company A's avatar at the same time
   const put = (data: object) => page.request.put("/api/backend/me/avatar", { data, headers: { Origin: new URL(page.url()).origin } });
   for (const bad of [{ style: "evil", seed: "abc" }, { style: "thumbs", seed: "<script>alert(1)</script>" }, { style: "thumbs", seed: "a".repeat(40) }]) {
     expect((await put(bad)).status()).toBe(422);

@@ -51,12 +51,12 @@ export function FilterBar({ roles, role, facets, onExport, exportable }: Props) 
       </div>
 
       <div className={`${open ? "flex" : "hidden"} flex-wrap items-end gap-3 md:flex`}>
-        {roles.length > 1 && (
+        {roles.filter((r) => r.candidates > 0 || r.name === role).length > 1 && (
           <Select value={role} onValueChange={(v) => v && setF({ role: v, page: 1, c: null })} items={roles.map((r) => ({ value: r.name, label: r.name }))}>
             <SelectTrigger aria-label="Role" className="h-10 min-w-40">
               <SelectValue />
             </SelectTrigger>
-            <SelectContent>{roles.map((r) => <SelectItem key={r.name} value={r.name}>{r.name} ({r.candidates})</SelectItem>)}</SelectContent>
+            <SelectContent className="w-max min-w-(--anchor-width) max-w-[90vw]">{roles.filter((r) => r.candidates > 0 || r.name === role).map((r) => <SelectItem key={r.name} value={r.name}>{r.name} ({r.candidates})</SelectItem>)}</SelectContent>
           </Select>
         )}
         <Select value={f.status ?? "all"} onValueChange={(v) => setF({ status: v && v !== "all" ? v : null, page: 1 })} items={statusItems}>

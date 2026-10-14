@@ -7,7 +7,7 @@ import { buttonVariants } from "@/components/ui/button";
 export const formatDate = (iso: string) => format(parseISO(iso), "d MMM yyyy");
 
 export function StatusBadge({ status }: { status: string }) {
-  return status === "active" ? <Badge variant="secondary">Active</Badge> : <Badge variant="outline" className="text-muted-foreground">Inactive</Badge>;
+  return status === "active" ? <Badge variant="success">Active</Badge> : <Badge variant="outline" className="text-muted-foreground">Inactive</Badge>;
 }
 
 export function NotAvailable() {

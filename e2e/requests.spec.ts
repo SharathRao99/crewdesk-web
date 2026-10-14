@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-import { addDays, createEmployee, employeeSession, loginToPeople, mondayOfWeek, openMenu } from "./helpers";
+import { addDays, createEmployee, employeeSession, fillStable, flipSwitch, gotoReady, loginToPeople, mondayOfWeek, openMenu } from "./helpers";
 
 // Company "e2e-q-<project>" keeps the standard rules; each test makes its own people and uses a week of its own
 // (weeks 10..29 of March next year, clear of the leave tests). Company "e2e-s-<project>" is where the manager-approval
@@ -17,12 +17,12 @@ const person = (hr: Page, name: string, extra: Record<string, unknown> = {}) => 
 const origin = (p: Page) => new URL(p.url()).origin;
 
 async function requestLeave(emp: Page, o: { type: string; start: string; end?: string; reason?: string }) {
-  await emp.goto("/people/me/requests/new");
+  await gotoReady(emp, "/people/me/requests/new");
   await emp.getByRole("combobox", { name: "Leave type" }).click();
   await emp.getByRole("option", { name: new RegExp(o.type) }).click();
-  await emp.getByLabel("First day").fill(o.start);
-  if (o.end) await emp.getByLabel(/Last day/).fill(o.end);
-  if (o.reason) await emp.getByLabel("Reason (optional)").fill(o.reason);
+  await fillStable(emp.getByLabel("First day"), o.start);
+  if (o.end) await fillStable(emp.getByLabel(/Last day/), o.end);
+  if (o.reason) await fillStable(emp.getByLabel("Reason (optional)"), o.reason);
 }
 
 test("an employee asks, their manager approves, and the leave is recorded", async ({ page, browser }, info) => {
@@ -51,7 +51,7 @@ test("an employee asks, their manager approves, and the leave is recorded", asyn
   await b.getByRole("link", { name: /Team requests/ }).click();
   await expect(b.getByText(asha.name)).toBeVisible();
   await expect(b.getByText(/18 left, 13 after this/)).toBeVisible();
-  await b.getByRole("button", { name: "Approve" }).click();
+  await b.getByRole("button", { name: "Approve", exact: true }).click();
   await b.getByLabel(/Note for the employee/).fill("Enjoy the trip");
   await b.getByRole("button", { name: "Approve", exact: true }).click();
   await expect(b.getByText("Approved: the leave is recorded")).toBeVisible();
@@ -80,7 +80,7 @@ test("HR decides a request from someone with no manager, and the page says it go
   await page.goto("/people/requests");
   const card = page.getByRole("listitem").filter({ hasText: dan.name });
   await expect(card).toBeVisible();
-  await card.getByRole("button", { name: "Approve" }).click();
+  await card.getByRole("button", { name: "Approve", exact: true }).click();
   await page.getByRole("button", { name: "Approve", exact: true }).click();
   await expect(page.getByText("Approved: the leave is recorded")).toBeVisible();
 
@@ -99,7 +99,7 @@ test("a rejection needs a reason, and the employee reads it", async ({ page, bro
 
   await page.goto("/people/requests");
   const card = page.getByRole("listitem").filter({ hasText: e.name });
-  await card.getByRole("button", { name: "Reject" }).click();
+  await card.getByRole("button", { name: "Reject", exact: true }).click();
   await page.getByRole("button", { name: "Reject", exact: true }).click();
   await expect(page.getByText(/Give a reason/)).toBeVisible(); // nothing sent without one
   await page.getByLabel("Reason").fill("Release week, please pick another date");
@@ -128,14 +128,14 @@ test("going over the balance is for HR: a manager is told so, HR must tick a box
 
   await bs.page.goto("/people/requests");
   await expect(bs.page.getByText(/only HR can approve it/i).first()).toBeVisible();
-  await bs.page.getByRole("button", { name: "Approve" }).click();
+  await bs.page.getByRole("button", { name: "Approve", exact: true }).click();
   await bs.page.getByRole("button", { name: "Approve", exact: true }).click();
   await expect(bs.page.getByRole("alert").filter({ hasText: "Only HR can approve it" })).toBeVisible();
   await bs.page.getByRole("button", { name: "Cancel" }).click();
 
   await page.goto("/people/requests");
   const card = page.getByRole("listitem").filter({ hasText: e.name });
-  await card.getByRole("button", { name: "Approve" }).click();
+  await card.getByRole("button", { name: "Approve", exact: true }).click();
   const approve = page.getByRole("button", { name: "Approve", exact: true });
   await expect(approve).toBeDisabled();
   await page.getByRole("checkbox", { name: /over the balance/ }).click();
@@ -178,7 +178,7 @@ test("an employee can ask to move their last working day, and the answer comes b
   await page.goto("/people/requests");
   const card = page.getByRole("listitem").filter({ hasText: e.name });
   await expect(card.getByText(/Wants to change their last working day/)).toBeVisible();
-  await card.getByRole("button", { name: "Approve" }).click();
+  await card.getByRole("button", { name: "Approve", exact: true }).click();
   await page.getByRole("button", { name: "Approve", exact: true }).click();
   await expect(page.getByText("Approved: the last working day is changed")).toBeVisible();
 
@@ -245,8 +245,8 @@ test("the company can switch manager approval off: managers lose it and employee
     await openMenu(bs.page);
     await expect(bs.page.getByRole("link", { name: /Team requests/ })).toBeVisible();
 
-    await page.goto("/people/policy");
-    await page.getByRole("switch", { name: /Managers can approve/ }).click();
+    await gotoReady(page, "/people/policy");
+    await flipSwitch(page.getByRole("switch", { name: /Managers can approve/ }));
     await page.getByRole("button", { name: "Save rules" }).click();
     await expect(page.getByText("Company rules saved")).toBeVisible();
 
@@ -259,10 +259,10 @@ test("the company can switch manager approval off: managers lose it and employee
     await expect(es.page.getByText(/Requests go to/)).not.toContainText(boss.name);
     await expect(es.page.getByText(/Requests go to/)).toContainText("HR");
   } finally {
-    await page.goto("/people/policy"); // put it back, so the next test finds the usual rule
+    await gotoReady(page, "/people/policy"); // put it back, so the next test finds the usual rule
     const toggle = page.getByRole("switch", { name: /Managers can approve/ });
     if (!(await toggle.isChecked())) {
-      await toggle.click();
+      await flipSwitch(toggle);
       await page.getByRole("button", { name: "Save rules" }).click();
       await expect(page.getByText("Company rules saved")).toBeVisible();
     }
@@ -306,11 +306,43 @@ test("choosing a manager says what it means for approvals", async ({ page }, inf
   const fresh = await person(page, "Fresh");
   const off = await person(page, "Off");
   await page.request.patch(`/api/backend/people/employees/${off.id}`, { data: { is_manager: false }, headers: { Origin: origin(page) } });
-  await page.goto("/people/employees/new");
+  await gotoReady(page, "/people/employees/new");
   await page.getByRole("combobox", { name: "Reports to" }).click();
   await page.getByRole("option", { name: new RegExp(fresh.name) }).click();
   await expect(page.getByText(new RegExp(`${fresh.name} will become a manager`))).toBeVisible();
   await page.getByRole("combobox", { name: "Reports to" }).click();
   await page.getByRole("option", { name: new RegExp(off.name) }).click();
   await expect(page.getByText(new RegExp(`${off.name} is set as not a manager, so only HR`))).toBeVisible();
+});
+
+test("decided requests are filed under Approved, Rejected or Withdrawn, never under one vague tab", async ({ page, browser }, info) => {
+  await loginToPeople(page, info.project.name, "ready", "q");
+  const e = await person(page, "Tab");
+  const s = await employeeSession(browser, page, e.id);
+  const ask = async (week: number) => {
+    await requestLeave(s.page, { type: "Planned leave", start: mondayOfWeek(week) });
+    await s.page.getByRole("button", { name: "Send request" }).click();
+    await expect(s.page.getByText("Request sent")).toBeVisible();
+  };
+  await ask(17); await ask(18); await ask(19);
+  await gotoReady(page, "/people/requests");
+  const cards = page.getByRole("listitem").filter({ hasText: e.name });
+  await expect(cards).toHaveCount(3);
+  await cards.nth(0).getByRole("button", { name: "Approve", exact: true }).click();
+  await page.getByRole("button", { name: "Approve", exact: true }).click();
+  await expect(page.getByText("Approved: the leave is recorded")).toBeVisible();
+  await cards.nth(0).getByRole("button", { name: "Reject", exact: true }).click();
+  await page.getByLabel("Reason").fill("Not that week, sorry");
+  await page.getByRole("button", { name: "Reject", exact: true }).click();
+  await expect(page.getByText("Request rejected")).toBeVisible();
+
+  await page.getByRole("button", { name: "Approved", exact: true }).click();
+  await expect(page.getByRole("listitem").filter({ hasText: e.name }).first().getByText("Approved", { exact: true })).toBeVisible();
+  await expect(page.getByText("Rejected", { exact: true })).toHaveCount(1); // only the tab itself
+  await page.getByRole("button", { name: "Rejected", exact: true }).click();
+  await expect(page.getByRole("listitem").filter({ hasText: e.name }).first().getByText("Rejected", { exact: true })).toBeVisible();
+  await expect(page.getByText(/Approved by/)).toHaveCount(0); // nothing approved on this tab
+  await page.getByRole("button", { name: "Withdrawn", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Requests" })).toBeVisible();
+  await s.ctx.close();
 });

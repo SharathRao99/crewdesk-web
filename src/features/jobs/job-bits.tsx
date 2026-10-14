@@ -27,6 +27,7 @@ export function StatusBadge({ job }: { job: Pick<JobOut, "status" | "control"> }
 export function ProgressBar({ job }: { job: JobOut }) {
   const value = percent(job);
   const running = job.status === "running";
+  const failed = job.status === "failed";
   return (
     <div
       role="progressbar"
@@ -35,10 +36,14 @@ export function ProgressBar({ job }: { job: JobOut }) {
       aria-valuemax={100}
       aria-valuenow={value ?? undefined}
       aria-valuetext={value === null ? "Searching" : `${value}%`}
-      className="h-2.5 w-full overflow-hidden rounded-full bg-muted"
+      className={cn("h-2.5 w-full overflow-hidden rounded-full", failed ? "bg-red-500/10" : "bg-indigo-500/10 dark:bg-indigo-400/15")}
     >
       <div
-        className={cn("h-full rounded-full bg-primary transition-[width]", value === null && running && "w-1/3 animate-pulse")}
+        className={cn(
+          "h-full rounded-full bg-gradient-to-r transition-[width] duration-700 ease-out",
+          failed ? "from-red-500 to-rose-500" : job.status === "done" ? "from-emerald-500 to-teal-500" : "from-indigo-500 to-violet-500",
+          value === null && running && "w-1/3 animate-pulse",
+        )}
         style={value === null ? undefined : { width: `${value}%` }}
       />
     </div>
@@ -67,7 +72,8 @@ export function Counts({ job }: { job: JobOut }) {
   if (job.total === 0) return <span>Searching GitHub for people…</span>;
   return (
     <span className="tabular-nums">
-      Checked {job.cursor} of {job.total} · {job.kept} kept
+      Checked {job.cursor} of {job.total}
+      {job.kept > 0 && ` · ${job.kept} kept`}
       {job.errors > 0 && ` · ${job.errors} skipped after errors`}
     </span>
   );

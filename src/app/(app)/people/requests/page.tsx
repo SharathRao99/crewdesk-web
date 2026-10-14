@@ -14,7 +14,8 @@ export default async function Page({ searchParams }: PageProps<"/people/requests
   if (!decider) return <NotAnApprover />;
   const raw = await searchParams;
   const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
-  const status = first(raw.status) === "decided" ? "decided" : "pending"; // the same reading the page does
+  const asked = first(raw.status);
+  const status = asked === "approved" || asked === "rejected" || asked === "cancelled" ? asked : "pending"; // the same reading the page does
   const page = Math.min(Math.max(Number.parseInt(first(raw.page) ?? "1", 10) || 1, 1), 10_000);
   await Promise.all([
     prefetch(decider.queryClient, peopleKeys.requestsList(status, page), () => decider.api.GET("/people/requests", { params: { query: { status, page, page_size: 25 } } })),

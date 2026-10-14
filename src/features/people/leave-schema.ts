@@ -28,6 +28,8 @@ export const policyFormSchema = z.object({
   probation_notice: period,
   prorate_new_joiners: z.boolean(),
   manager_approval: z.boolean(),
+  wfh_enabled: z.boolean(),
+  wfh_monthly_limit: whole(0, 31, "Limit"), // 0 = no limit
 });
 export type PolicyFormValues = z.infer<typeof policyFormSchema>;
 
@@ -95,6 +97,46 @@ export type RequestFormValues = z.infer<typeof requestFormSchema>;
 export const rejectSchema = z.object({ note: z.string().trim().min(3, "Give a reason, in a few words: the employee will read it").max(300, "Keep it under 300 characters") });
 export const approveSchema = z.object({ note: text(300) });
 export const noticeRequestSchema = z.object({ last_working_day: z.string().min(1, "Choose the date").pipe(isoDate), reason: z.string().trim().min(3, "Say why, in a few words").max(300, "Keep it under 300 characters") });
+
+// ----- work from home -----
+
+export const wfhRequestSchema = z
+  .object({
+    start_date: z.string().min(1, "Choose the first day").pipe(isoDate),
+    end_date: z.union([z.literal(""), isoDate]),
+    day_part: z.enum(["full", "first_half", "second_half"]),
+    reason: text(300),
+  })
+  .refine((v) => v.end_date === "" || v.end_date >= v.start_date, { path: ["end_date"], message: "The last day cannot be before the first day" })
+  .refine((v) => v.day_part === "full" || v.end_date === "" || v.end_date === v.start_date, { path: ["day_part"], message: "A half day is for a single date" });
+export type WfhRequestValues = z.infer<typeof wfhRequestSchema>;
+
+/** HR records work from home for someone directly. */
+export const wfhRecordSchema = z
+  .object({
+    employee_id: objectId.or(z.literal("")).refine((v) => v !== "", "Choose an employee"),
+    start_date: z.string().min(1, "Choose the first day").pipe(isoDate),
+    end_date: z.union([z.literal(""), isoDate]),
+    day_part: z.enum(["full", "first_half", "second_half"]),
+    reason: text(300),
+    note: text(500),
+    approved_by_id: z.string(),
+    allow_over_limit: z.boolean(),
+  })
+  .refine((v) => v.end_date === "" || v.end_date >= v.start_date, { path: ["end_date"], message: "The last day cannot be before the first day" })
+  .refine((v) => v.day_part === "full" || v.end_date === "" || v.end_date === v.start_date, { path: ["day_part"], message: "A half day is for a single date" });
+export type WfhRecordValues = z.infer<typeof wfhRecordSchema>;
+
+/** A month as the API writes it: 2026-10. */
+export const monthSchema = z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/, "Month must look like 2026-10");
+export const thisMonth = () => new Date().toISOString().slice(0, 7);
+
+/** The month before or after a given one. */
+export function shiftMonth(month: string, by: number): string {
+  const [y, m] = month.split("-").map(Number);
+  const d = new Date(Date.UTC(y, m - 1 + by, 1));
+  return d.toISOString().slice(0, 7);
+}
 
 // ----- probation and notice -----
 
