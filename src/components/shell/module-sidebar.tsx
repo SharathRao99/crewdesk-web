@@ -39,6 +39,9 @@ export function ModuleSidebar({ moduleId }: { moduleId: ModuleId }) {
   const me = useMe();
   const { setOpenMobile } = useSidebar();
   const close = () => setOpenMobile(false); // on phones the menu is a drawer: close it after choosing
+  const items = navFor(def, me.role, me.can_approve);
+  // Only the most specific link is marked: "My leave" (/people/me) must not light up on "Leave history" (/people/me/leave).
+  const current = items.filter((i) => pathname === i.href || pathname.startsWith(i.href + "/")).sort((a, b) => b.href.length - a.href.length)[0]?.href;
   return (
     <Sidebar>
       <SidebarHeader className="px-4 py-4">
@@ -50,11 +53,11 @@ export function ModuleSidebar({ moduleId }: { moduleId: ModuleId }) {
           <SidebarGroupLabel>{def.label}</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
-              {navFor(def, me.role, me.can_approve).map(({ href, label, icon: Icon }) => (
+              {items.map(({ href, label, icon: Icon }) => (
                 <SidebarMenuItem key={href}>
                   <SidebarMenuButton
                     size="lg"
-                    isActive={pathname === href || pathname.startsWith(href + "/")}
+                    isActive={href === current}
                     render={<Link href={href} onClick={close} />}
                   >
                     <Icon />
