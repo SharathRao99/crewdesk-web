@@ -85,3 +85,8 @@ export function homeFor(ids: readonly string[], role = "admin"): string {
   const open = modulesFor(ids).filter((m) => m.status === "ready");
   return open.length === 1 ? navFor(open[0], role)[0].href : "/";
 }
+
+/** Is there another app to switch to? With one app the "All apps" button would lead nowhere, so it is hidden. */
+export function canSwitchApps(ids: readonly string[]): boolean {
+  return modulesFor(ids).filter((m) => m.status === "ready").length > 1;
+}

@@ -31,6 +31,21 @@ describe("employee form", () => {
     const patch = toPatchPayload({ ...employeeFormSchema.parse(good), status: "inactive" });
     expect(patch.status).toBe("inactive");
     expect(patch.employee_no).toBeUndefined();
+    expect("is_manager" in patch).toBe(false); // untouched: not sent
+  });
+});
+
+describe("manager setting", () => {
+  const v = employeeFormSchema.parse(good);
+  it("is sent on create only when ticked", () => {
+    expect("is_manager" in toCreatePayload(v)).toBe(false);
+    expect(toCreatePayload({ ...v, is_manager: true })).toMatchObject({ is_manager: true });
+  });
+  it("is sent on edit only when HR changed it", () => {
+    expect("is_manager" in toPatchPayload(v, false)).toBe(false);
+    expect("is_manager" in toPatchPayload({ ...v, is_manager: true }, true)).toBe(false);
+    expect(toPatchPayload({ ...v, is_manager: true }, false)).toMatchObject({ is_manager: true });
+    expect(toPatchPayload({ ...v, is_manager: false }, true)).toMatchObject({ is_manager: false });
   });
 });
 

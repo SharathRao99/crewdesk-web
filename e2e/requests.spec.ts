@@ -269,3 +269,48 @@ test("the company can switch manager approval off: managers lose it and employee
     await bs.ctx.close(); await es.ctx.close();
   }
 });
+
+test("HR can make someone a manager, and take it away", async ({ page, browser }, info) => {
+  await loginToPeople(page, info.project.name, "ready", "q");
+  const lead = await person(page, "Lead");
+  const ls = await employeeSession(browser, page, lead.id);
+  await ls.page.goto("/people/me");
+  await openMenu(ls.page);
+  await expect(ls.page.getByRole("link", { name: /Team requests/ })).toHaveCount(0); // nobody reports to them, and HR has not made them one
+
+  await page.goto(`/people/employees/${lead.id}`);
+  await page.getByRole("switch", { name: "Manager" }).click();
+  await page.getByRole("button", { name: "Save changes" }).click();
+  await expect(page.getByText("Employee saved")).toBeVisible();
+  await expect(page.getByText("Manager", { exact: true }).first()).toBeVisible(); // the badge by their name
+
+  await ls.page.goto("/people/me");
+  await ls.page.getByRole("button", { name: "Account menu" }).click();
+  await expect(ls.page.getByText(/manager · /)).toBeVisible(); // their role in the account menu
+  await ls.page.keyboard.press("Escape");
+  await openMenu(ls.page);
+  await expect(ls.page.getByRole("link", { name: /Team requests/ })).toBeVisible();
+
+  await page.goto(`/people/employees/${lead.id}`);
+  await page.getByRole("switch", { name: "Manager" }).click();
+  await page.getByRole("button", { name: "Save changes" }).click();
+  await expect(page.getByText("Employee saved")).toBeVisible();
+  await ls.page.goto("/people/me");
+  await openMenu(ls.page);
+  await expect(ls.page.getByRole("link", { name: /Team requests/ })).toHaveCount(0);
+  await ls.ctx.close();
+});
+
+test("choosing a manager says what it means for approvals", async ({ page }, info) => {
+  await loginToPeople(page, info.project.name, "ready", "q");
+  const fresh = await person(page, "Fresh");
+  const off = await person(page, "Off");
+  await page.request.patch(`/api/backend/people/employees/${off.id}`, { data: { is_manager: false }, headers: { Origin: origin(page) } });
+  await page.goto("/people/employees/new");
+  await page.getByRole("combobox", { name: "Reports to" }).click();
+  await page.getByRole("option", { name: new RegExp(fresh.name) }).click();
+  await expect(page.getByText(new RegExp(`${fresh.name} will become a manager`))).toBeVisible();
+  await page.getByRole("combobox", { name: "Reports to" }).click();
+  await page.getByRole("option", { name: new RegExp(off.name) }).click();
+  await expect(page.getByText(new RegExp(`${off.name} is set as not a manager, so only HR`))).toBeVisible();
+});

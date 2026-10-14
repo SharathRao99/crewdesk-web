@@ -33,7 +33,7 @@ export function UserMenu() {
           <DropdownMenuGroup>
             <DropdownMenuLabel className="flex flex-col gap-0.5 py-2">
               <span className="truncate text-sm font-medium text-foreground" title={me.email}>{me.email}</span>
-              <span className="text-xs font-normal capitalize text-muted-foreground">{me.role} · {me.tenant_name}</span>
+              <span className="text-xs font-normal capitalize text-muted-foreground">{me.role === "employee" && me.can_approve ? "manager" : me.role} · {me.tenant_name}</span>
             </DropdownMenuLabel>
           </DropdownMenuGroup>
           <DropdownMenuSeparator />

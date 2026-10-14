@@ -25,26 +25,35 @@ export const employeeFormSchema = z.object({
   department: text(80),
   manager_id: z.string(), // "" = nobody
   status: z.enum(["active", "inactive"]),
+  is_manager: z.boolean(), // can approve their team's requests
 });
 export type EmployeeFormValues = z.infer<typeof employeeFormSchema>;
 
 export const EMPTY_EMPLOYEE: EmployeeFormValues = {
-  name: "", work_email: "", joining_date: "", employee_no: "", phone: "", designation: "", department: "", manager_id: "", status: "active",
+  name: "", work_email: "", joining_date: "", employee_no: "", phone: "", designation: "", department: "", manager_id: "", status: "active", is_manager: false,
 };
 
 const blank = (v: string) => (v === "" ? null : v);
 
-/** The body for POST (a new employee). Status is not sent: new people start active. */
+/** The body for POST (a new employee). Status is not sent: new people start active. Manager is sent only when ticked
+ *  (otherwise it follows the reporting line: giving someone a team makes them a manager). */
 export function toCreatePayload(v: EmployeeFormValues) {
   return {
+    ...(v.is_manager ? { is_manager: true } : {}),
     name: v.name, work_email: v.work_email, joining_date: v.joining_date, employee_no: blank(v.employee_no), phone: blank(v.phone),
     designation: blank(v.designation), department: blank(v.department), manager_id: blank(v.manager_id),
   };
 }
 
-/** The body for PATCH: everything in the form, so what is shown is what is saved. */
-export function toPatchPayload(v: EmployeeFormValues) {
-  return { ...toCreatePayload(v), employee_no: v.employee_no === "" ? undefined : v.employee_no, status: v.status };
+/** The body for PATCH: everything in the form, so what is shown is what is saved. Manager is sent only if HR changed it,
+ *  so saving other details never turns "follows the reporting line" into a fixed choice. */
+export function toPatchPayload(v: EmployeeFormValues, wasManager?: boolean) {
+  const { is_manager: _ignored, ...rest } = toCreatePayload(v) as ReturnType<typeof toCreatePayload> & { is_manager?: boolean };
+  void _ignored;
+  return {
+    ...rest, employee_no: v.employee_no === "" ? undefined : v.employee_no, status: v.status,
+    ...(wasManager !== undefined && v.is_manager !== wasManager ? { is_manager: v.is_manager } : {}),
+  };
 }
 
 // ----- list view state (the URL) -----

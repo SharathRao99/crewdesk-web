@@ -210,3 +210,26 @@ test("the setup page runs under the CSP with no violations", async ({ page, brow
   expect(problems).toEqual([]);
   await ctx.close();
 });
+
+test("someone with one app has no All apps button, and the People tile opens their own page", async ({ page, browser }, info) => {
+  await loginToPeople(page, info.project.name, "ready", "q");
+  const e = await freshEmployee(page);
+  const { ctx, page: emp } = await openAsEmployee(browser, page, await createLink(page, e.id));
+  await setPassword(emp);
+  await emp.waitForURL(/\/people\/me$/);
+  await openMenu(emp);
+  await expect(emp.getByRole("link", { name: "All apps" })).toHaveCount(0); // nothing else to switch to
+
+  await emp.goto("/"); // the Apps screen: only their own app is there
+  await expect(emp.getByRole("link", { name: /Hiring/ })).toHaveCount(0);
+  await emp.getByRole("link", { name: /People/ }).click();
+  await expect(emp).toHaveURL(/\/people\/me$/); // their own page, not the HR page with the "only HR" message
+  await expect(emp.getByRole("heading", { name: e.name })).toBeVisible();
+  await expect(emp.getByText("Only HR administrators can open this")).toHaveCount(0);
+
+  // while HR, who has two apps, still has the button
+  await page.goto("/people/employees");
+  await openMenu(page);
+  await expect(page.getByRole("link", { name: "All apps" }).first()).toBeVisible();
+  await ctx.close();
+});

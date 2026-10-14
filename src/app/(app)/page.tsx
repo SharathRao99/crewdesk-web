@@ -21,7 +21,7 @@ export default async function AppsPage() {
             You do not have access to any app yet. Ask your administrator to add you.
           </p>
         ) : (
-          <AppTiles ids={modules.map((m) => m.id)} />
+          <AppTiles ids={modules.map((m) => m.id)} role={me.role} canApprove={me.can_approve} />
         )}
       </main>
     </div>

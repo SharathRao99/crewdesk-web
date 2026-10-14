@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { MODULES, TEAM_REQUESTS, homeFor, moduleOfPath, modulesFor, navFor } from "@/modules/registry";
+import { MODULES, TEAM_REQUESTS, canSwitchApps, homeFor, moduleOfPath, modulesFor, navFor } from "@/modules/registry";
 
 describe("module registry", () => {
   it("lists only known modules the user has, in launcher order", () => {
@@ -29,6 +29,13 @@ describe("module registry", () => {
     expect(navFor(MODULES.hiring, "employee")).toBe(MODULES.hiring.nav); // no menu of their own: the full one (the API refuses them anyway)
     expect(homeFor(["people"], "employee")).toBe("/people/me");
     expect(homeFor(["people"], "admin")).toBe("/people/employees");
+  });
+  it("only offers All apps when there is another app to go to", () => {
+    expect(canSwitchApps(["hiring", "people"])).toBe(true);
+    expect(canSwitchApps(["people"])).toBe(false);
+    expect(canSwitchApps(["hiring"])).toBe(false);
+    expect(canSwitchApps([])).toBe(false);
+    expect(canSwitchApps(["people", "ghost"])).toBe(false); // an id this build does not know is not an app
   });
   it("keeps every nav link under its module's base path", () => {
     for (const m of Object.values(MODULES)) for (const item of [...m.nav, ...(m.selfNav ?? [])]) expect(item.href.startsWith(m.basePath)).toBe(true);

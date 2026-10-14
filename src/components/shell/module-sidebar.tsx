@@ -12,7 +12,7 @@ import {
 import { isActive } from "@/features/jobs/progress";
 import { useRequestSummary } from "@/features/people/request-queries";
 import { useJobs } from "@/features/jobs/queries";
-import { MODULES, navFor, type ModuleId } from "@/modules/registry";
+import { MODULES, canSwitchApps, navFor, type ModuleId } from "@/modules/registry";
 
 /** Number of sourcing runs in progress, shown on the Hiring "Sourcing runs" link. */
 function ActiveRunsBadge() {
@@ -62,6 +62,7 @@ export function ModuleSidebar({ moduleId }: { moduleId: ModuleId }) {
           </SidebarGroupContent>
         </SidebarGroup>
       </SidebarContent>
+      {canSwitchApps(me.modules) && (
       <SidebarFooter className="border-t p-3">
         <SidebarMenu>
           <SidebarMenuItem>
@@ -72,6 +73,7 @@ export function ModuleSidebar({ moduleId }: { moduleId: ModuleId }) {
           </SidebarMenuItem>
         </SidebarMenu>
       </SidebarFooter>
+      )}
     </Sidebar>
   );
 }

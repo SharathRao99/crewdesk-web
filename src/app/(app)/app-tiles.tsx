@@ -6,18 +6,20 @@ import Link from "next/link";
 
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
-import { MODULES, type ModuleId } from "@/modules/registry";
+import { MODULES, navFor, type ModuleId } from "@/modules/registry";
 
 const list = { hidden: {}, show: { transition: { staggerChildren: 0.07 } } };
 const item = { hidden: { opacity: 0, y: 12 }, show: { opacity: 1, y: 0, transition: { type: "spring" as const, stiffness: 380, damping: 30 } } };
 const base = "flex min-h-40 flex-col rounded-xl border bg-card p-5 text-left";
 
 /** The tiles on the Apps screen. Takes module ids (icons are looked up here: a server component cannot pass components down). */
-export function AppTiles({ ids }: { ids: ModuleId[] }) {
+export function AppTiles({ ids, role, canApprove }: { ids: ModuleId[]; role: string; canApprove: boolean }) {
   return (
     <m.ul variants={list} initial="hidden" animate="show" className="mt-8 grid gap-4 sm:grid-cols-2">
       {ids.map((id) => {
-        const { label, tagline, icon: Icon, nav, status } = MODULES[id];
+        const def = MODULES[id];
+        const { label, tagline, icon: Icon, status } = def;
+        const home = navFor(def, role, canApprove)[0].href; // an employee's People is their own page, not HR's
         const body = (
           <>
             <span className="flex size-12 items-center justify-center rounded-xl bg-primary/10 text-primary">
@@ -39,7 +41,7 @@ export function AppTiles({ ids }: { ids: ModuleId[] }) {
           <m.li key={id} variants={item}>
             {status === "ready" ? (
               <m.div whileHover={{ y: -3 }} whileTap={{ scale: 0.98 }} transition={{ type: "spring", stiffness: 400, damping: 25 }}>
-                <Link href={nav[0].href} className={cn(base, "transition-colors hover:bg-muted/50 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none")}>
+                <Link href={home} className={cn(base, "transition-colors hover:bg-muted/50 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none")}>
                   {body}
                 </Link>
               </m.div>

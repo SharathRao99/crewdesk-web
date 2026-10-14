@@ -7,10 +7,12 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 
+import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Switch } from "@/components/ui/switch";
 import type { EmployeeOut } from "@/lib/api/types";
 
 import { EmployeeAvatar } from "./employee-avatar";
@@ -26,8 +28,19 @@ function FieldError({ text, id }: { text?: string; id: string }) {
 
 const fromEmployee = (e: EmployeeOut): EmployeeFormValues => ({
   name: e.name, work_email: e.work_email, joining_date: e.joining_date, employee_no: e.employee_no, phone: e.phone ?? "",
-  designation: e.designation ?? "", department: e.department ?? "", manager_id: e.manager_id ?? "", status: e.status === "inactive" ? "inactive" : "active",
+  designation: e.designation ?? "", department: e.department ?? "", manager_id: e.manager_id ?? "", status: e.status === "inactive" ? "inactive" : "active", is_manager: e.is_manager,
 });
+
+/** Says what choosing this person as the manager means for approvals. */
+function ManagerHint({ chosen }: { chosen?: { name: string; is_manager: boolean; manager_role?: boolean | null } }) {
+  if (!chosen) return null;
+  const text = chosen.is_manager
+    ? `${chosen.name} can approve this person's requests.`
+    : chosen.manager_role === false
+      ? `${chosen.name} is set as not a manager, so only HR can approve this person's requests. Turn on Manager on ${chosen.name}'s page to change that.`
+      : `${chosen.name} will become a manager and can approve this person's requests.`;
+  return <p className="text-xs text-muted-foreground">{text}</p>;
+}
 
 /** Add a new employee, or edit an existing one. Same fields; the API re-checks everything. */
 export function EmployeeForm({ employee, aboveForm }: { employee?: EmployeeOut; aboveForm?: React.ReactNode }) {
@@ -46,7 +59,7 @@ export function EmployeeForm({ employee, aboveForm }: { employee?: EmployeeOut; 
       try {
         const values = employeeFormSchema.parse(value); // tidy (trim, lower-case) what is sent
         if (employee) {
-          await update.mutateAsync(toPatchPayload(values));
+          await update.mutateAsync(toPatchPayload(values, employee.is_manager));
           toast.success("Employee saved");
         } else {
           const created = await create.mutateAsync(toCreatePayload(values));
@@ -95,7 +108,7 @@ export function EmployeeForm({ employee, aboveForm }: { employee?: EmployeeOut; 
         <div className="flex items-center gap-4">
           <EmployeeAvatar id={employee.id} name={employee.name} className="size-16" />
           <div className="min-w-0">
-            <h1 className="flex flex-wrap items-center gap-2 text-xl font-semibold"><span className="truncate">{employee.name}</span><StatusBadge status={employee.status} /></h1>
+            <h1 className="flex flex-wrap items-center gap-2 text-xl font-semibold"><span className="truncate">{employee.name}</span><StatusBadge status={employee.status} />{employee.is_manager && <Badge variant="outline">Manager</Badge>}</h1>
             <p className="text-sm text-muted-foreground">
               {employee.employee_no} · Joined {formatDate(employee.joining_date)}
               {employee.manager_name && <> · Reports to <Link href={`/people/employees/${employee.manager_id}`} className="text-primary hover:underline">{employee.manager_name}</Link></>}
@@ -141,6 +154,19 @@ export function EmployeeForm({ employee, aboveForm }: { employee?: EmployeeOut; 
                   <SelectTrigger aria-label="Reports to" className="h-10 w-full"><SelectValue /></SelectTrigger>
                   <SelectContent>{managers.map((o) => <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>)}</SelectContent>
                 </Select>
+                <ManagerHint chosen={options.data?.find((o) => o.id === field.state.value)} />
+              </div>
+            )}
+          </form.Field>
+
+          <form.Field name="is_manager">
+            {(field) => (
+              <div className="flex items-start justify-between gap-3 rounded-lg border p-3 md:col-span-2">
+                <div>
+                  <Label htmlFor="is_manager">Manager</Label>
+                  <p className="mt-1 text-xs text-muted-foreground">A manager can approve leave and other requests from the people who report to them. It switches on by itself when someone is given a team; turn it off here to keep approvals with HR.</p>
+                </div>
+                <Switch id="is_manager" checked={field.state.value} onCheckedChange={(v) => field.handleChange(Boolean(v))} aria-label="Manager" />
               </div>
             )}
           </form.Field>

@@ -1450,6 +1450,8 @@ export interface components {
             department?: string | null;
             /** Manager Id */
             manager_id?: string | null;
+            /** Is Manager */
+            is_manager?: boolean | null;
         };
         /** EmployeeList */
         EmployeeList: {
@@ -1470,6 +1472,13 @@ export interface components {
             name: string;
             /** Employee No */
             employee_no: string;
+            /**
+             * Is Manager
+             * @default false
+             */
+            is_manager: boolean;
+            /** Manager Role */
+            manager_role?: boolean | null;
         };
         /** EmployeeOut */
         EmployeeOut: {
@@ -1493,6 +1502,13 @@ export interface components {
             manager_id?: string | null;
             /** Manager Name */
             manager_name?: string | null;
+            /**
+             * Is Manager
+             * @default false
+             */
+            is_manager: boolean;
+            /** Manager Role */
+            manager_role?: boolean | null;
             /** Status */
             status: string;
             /** Has Login */
@@ -1528,6 +1544,8 @@ export interface components {
             manager_id?: string | null;
             /** Status */
             status?: string | null;
+            /** Is Manager */
+            is_manager?: boolean | null;
         };
         /** EventOut */
         EventOut: {
