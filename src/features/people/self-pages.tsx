@@ -23,6 +23,7 @@ import { Meter } from "./employee-panels";
 import { dateSpan } from "./leave-page";
 import { LEAVE_PAGE_SIZE, dayNum, noticeRequestSchema } from "./leave-schema";
 import { useRequestNoticeChange } from "./request-queries";
+import { ExportMenu } from "./export-menu";
 import { useMyBalances, useMyHolidays, useMyLeave, useMyPolicy, useMyProfile } from "./self-queries";
 import { formatDate } from "./ui-bits";
 import { currentYear } from "./years";
@@ -172,8 +173,13 @@ export function MyLeavePage() {
   const total = list.data?.total ?? 0;
   return (
     <div className="mx-auto w-full max-w-3xl">
-      <h1 className="text-xl font-semibold">Leave history</h1>
-      <p className="text-sm text-muted-foreground">{list.data ? `${total} ${total === 1 ? "record" : "records"}` : " "}</p>
+      <div className="flex items-start justify-between gap-4">
+        <div>
+        <h1 className="text-xl font-semibold">Leave history</h1>
+        <p className="text-sm text-muted-foreground">{list.data ? `${total} ${total === 1 ? "record" : "records"}` : " "}</p>
+        </div>
+        {total > 0 && <ExportMenu sets={[{ label: "My leave", path: "/people/me/leave/export" }]} />}
+      </div>
       <div className="mt-3 flex gap-2" role="group" aria-label="Show">
         {([[null, "All"], ["recorded", "Recorded"], ["cancelled", "Cancelled"]] as const).map(([value, label]) => (
           <Button key={label} variant={f.status === value ? "default" : "outline"} className="h-10" aria-pressed={f.status === value} onClick={() => setF({ status: value, page: 1 })}>{label}</Button>

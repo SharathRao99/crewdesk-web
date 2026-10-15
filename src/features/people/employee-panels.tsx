@@ -19,6 +19,7 @@ import type { BalanceRow, EmployeeOut } from "@/lib/api/types";
 import { cn } from "@/lib/utils";
 
 import { Field, ServerError } from "./fields";
+import { ExportMenu } from "./export-menu";
 import { useAdjust, useBalances, useDisableLogin, useLifecycle, useLoginLink } from "./leave-queries";
 import { adjustmentFormSchema, confirmSchema, dayNum, noticeAdjustSchema, noticeGiveSchema, probationExtendSchema } from "./leave-schema";
 import { formatDate } from "./ui-bits";
@@ -95,6 +96,7 @@ function BalancesCard({ employee }: { employee: EmployeeOut }) {
         <Link href={`/people/leave?employee_id=${employee.id}`} className={buttonVariants({ variant: "outline", className: "h-10" })}>See their leave</Link>
         <Link href={`/people/wfh?view=records&employee_id=${employee.id}`} className={buttonVariants({ variant: "outline", className: "h-10" })}>Their work from home</Link>
         <Button variant="outline" className="h-10" onClick={() => setAdjusting(true)}>Adjust balance</Button>
+        <ExportMenu sets={[{ label: `${employee.name}'s leave`, path: "/people/leave/export", params: { employee_id: employee.id } }]} />
       </div>
       {adjusting && data && <AdjustDialog employee={employee} rows={data.types} defaultYear={data.year} onClose={() => setAdjusting(false)} />}
     </section>

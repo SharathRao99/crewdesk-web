@@ -175,7 +175,11 @@ Rules:
 
 Everything recorded for you, newest first. Filter by **All**, **Recorded** or **Cancelled**. Cancelled leave stays on the list, shown greyed out, so the history is complete. Each entry shows the leave type, dates, number of days, and who approved it.
 
-### 5.7 Holidays
+### 5.7 Downloading your leave
+
+On **Leave history**, choose **Export** and pick **Excel (.xlsx)** or **CSV (.csv)**. You get a file of your own leave records: leave type, dates, day part, days, status, reason, who approved it, and when it was recorded. Cancelled leave is included and marked.
+
+### 5.8 Holidays
 
 The company's holidays for the year. Use the year switch to look at other years.
 
@@ -291,6 +295,8 @@ Crewdesk checks for you:
 - Weekend days and holidays are skipped.
 - Overlapping leave is refused.
 - If the leave would go **over the balance**, you must tick a box to confirm. It is then marked as over balance.
+
+**Downloading leave**: on the **Leave** page, choose **Export** to download leave records as **Excel (.xlsx)** or **CSV (.csv)**. The file follows the filters you have set (employee, leave type, status, dates), so clear them to get everyone's leave. Choose **Everyone's balances** to get one row per employee and leave type with entitlement, carried in, adjusted, used and remaining days for the current leave year. To get one person's leave, open that employee and choose **Export** next to their balances. Text that starts with `=`, `+`, `-` or `@` is prefixed with an apostrophe so a spreadsheet never runs it as a formula.
 
 To fix a mistake, **cancel** the record. It stays in the history, greyed out, and the days go back to the balance.
 
@@ -478,4 +484,5 @@ Crewdesk can be installed like an app on a phone or computer.
 | **Role** (Hiring) | A saved definition of who you are looking for. Not the same as a user role. |
 | **Run** | A background search of GitHub for one role. |
 | **Kept** | People a run found who matched the role. |
+| **Export** | A download of records as an Excel or CSV file. |
 | **Setup link** | The one-time link HR shares so an employee can choose a password. |

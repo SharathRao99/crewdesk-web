@@ -6,6 +6,7 @@ import { parseAsInteger, parseAsString, parseAsStringLiteral, useQueryStates } f
 
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { ExportMenu } from "./export-menu";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -55,7 +56,13 @@ export function LeavePage() {
           <h1 className="text-xl font-semibold">Leave</h1>
           <p className="text-sm text-muted-foreground">{list.data ? `${total} ${total === 1 ? "record" : "records"}${filtered ? " match" : ""}` : " "}</p>
         </div>
-        <Link href="/people/leave/new" className={buttonVariants({ className: "h-10 shrink-0" })}><Plus /> Record leave</Link>
+        <div className="flex shrink-0 flex-wrap justify-end gap-2">
+          <ExportMenu sets={[
+            { label: filtered ? "Leave records (these filters)" : "Leave records", path: "/people/leave/export", params: { employee_id: f.employee_id, type_id: f.type_id, status: f.status, date_from: f.date_from, date_to: f.date_to } },
+            { label: "Everyone's balances", path: "/people/leave/balances-export" },
+          ]} />
+          <Link href="/people/leave/new" className={buttonVariants({ className: "h-10 shrink-0" })}><Plus /> Record leave</Link>
+        </div>
       </div>
 
       <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-6">

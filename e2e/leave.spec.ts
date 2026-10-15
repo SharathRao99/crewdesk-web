@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+
 import { expect, test, type Page } from "@playwright/test";
 
 import { addDays, createEmployee, fillStable, gotoReady, leaveTypeId, loginToPeople, mondayOfWeek, recordLeave } from "./helpers";
@@ -181,6 +183,51 @@ test("the leave list filters and shows cancelled leave greyed", async ({ page },
   await expect(page.getByText("No leave matches these filters")).toBeVisible();
   await page.getByRole("button", { name: "Clear filters" }).click();
   await expect(page.getByText("2 records")).toBeVisible();
+});
+
+/** Open the Export menu, pick a file type and return what was downloaded. */
+async function download(page: Page, format: RegExp, set = 0) {
+  await page.getByRole("button", { name: "Export" }).locator("visible=true").first().click();
+  const [file] = await Promise.all([page.waitForEvent("download"), page.getByRole("menuitem", { name: format }).nth(set).click()]);
+  return { name: file.suggestedFilename(), body: readFileSync(await file.path()) };
+}
+
+test("HR downloads leave as CSV or Excel: everyone's, filtered, and one employee's", async ({ page }, info) => {
+  await loginToPeople(page, info.project.name); // company p: Ben has one planned leave and one cancelled sick leave
+  await page.goto("/people/leave");
+  await expect(page.getByText("2 records")).toBeVisible();
+
+  const all = await download(page, /CSV/);
+  expect(all.name).toBe("leave-records.csv");
+  const text = all.body.toString("utf-8");
+  expect(text).toContain("Employee,Employee no.,Leave type");
+  expect(text).toContain("Ben Carter");
+  expect(text.trim().split("\n")).toHaveLength(3);
+
+  const sheet = await download(page, /Excel/);
+  expect(sheet.name).toBe("leave-records.xlsx");
+  expect(sheet.body.subarray(0, 2).toString()).toBe("PK");
+
+  await page.getByRole("combobox", { name: "Status" }).click();
+  await page.getByRole("option", { name: "Cancelled" }).click();
+  await expect(page.getByText("1 record match")).toBeVisible();
+  const filtered = await download(page, /CSV/);
+  expect(filtered.body.toString("utf-8").trim().split("\n")).toHaveLength(2); // the header and the cancelled one
+
+  const balances = await download(page, /CSV/, 1);
+  expect(balances.name).toBe("leave-balances.csv");
+  expect(balances.body.toString("utf-8")).toContain("Planned leave");
+});
+
+test("one employee's leave can be downloaded from their page", async ({ page }, info) => {
+  await loginToPeople(page, info.project.name);
+  await gotoReady(page, "/people/employees");
+  await page.getByRole("link", { name: "Ben Carter" }).locator("visible=true").first().click();
+  await expect(page.getByRole("heading", { name: "Ben Carter" })).toBeVisible();
+  const one = await download(page, /CSV/);
+  const lines = one.body.toString("utf-8").trim().split("\n");
+  expect(lines).toHaveLength(3);
+  expect(lines.slice(1).every((l) => l.startsWith("Ben Carter"))).toBe(true);
 });
 
 test("the first response already holds the leave list", async ({ page }, info) => {
