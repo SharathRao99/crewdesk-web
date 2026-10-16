@@ -296,7 +296,7 @@ Crewdesk checks for you:
 - Overlapping leave is refused.
 - If the leave would go **over the balance**, you must tick a box to confirm. It is then marked as over balance.
 
-**Downloading leave**: on the **Leave** page, choose **Export** to download leave records as **Excel (.xlsx)** or **CSV (.csv)**. The file follows the filters you have set (employee, leave type, status, dates), so clear them to get everyone's leave. Choose **Everyone's balances** to get one row per employee and leave type with entitlement, carried in, adjusted, used and remaining days for the current leave year. To get one person's leave, open that employee and choose **Export** next to their balances. Text that starts with `=`, `+`, `-` or `@` is prefixed with an apostrophe so a spreadsheet never runs it as a formula.
+**Downloading leave**: on the **Leave** page, choose **Export** to download leave records as **Excel (.xlsx)** or **CSV (.csv)**. The file follows the filters you have set (employee, leave type, status, dates), so clear them to get everyone's leave. Choose **Everyone's balances** to get one row per employee, with a used and a remaining column for each leave type (for example *Planned leave used* and *Planned leave remaining*) for the current leave year. To get one person's leave, open that employee and choose **Export** next to their balances. Text that starts with `=`, `+`, `-` or `@` is prefixed with an apostrophe so a spreadsheet never runs it as a formula.
 
 To fix a mistake, **cancel** the record. It stays in the history, greyed out, and the days go back to the balance.
 
